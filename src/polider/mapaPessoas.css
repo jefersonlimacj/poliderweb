@@ -1,0 +1,81 @@
+.mapa-pessoas {
+  --mapa-colunas: minmax(0, 2.25fr) minmax(0, 1fr);
+  --mapa-espaco: 16px;
+  --mapa-altura: clamp(420px, 65vh, 620px);
+  margin-bottom: 22px;
+  padding: clamp(12px, 2.5vw, 20px);
+}
+.mapa-pessoas-topo,
+.mapa-pessoas-conteudo {
+  display: grid;
+  grid-template-columns: var(--mapa-colunas);
+  gap: var(--mapa-espaco);
+}
+.mapa-pessoas-topo {
+  align-items: center;
+}
+.mapa-pessoas-topo h2 { margin: 0; font-size: 1rem; }
+.mapa-pessoas-filtros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.mapa-pessoas-filtros .field { min-width: 0; }
+.mapa-pessoas-conteudo {
+  grid-template-areas: "mapa lista" "detalhes .";
+  align-items: start;
+  row-gap: 0;
+  margin-top: 14px;
+}
+.mapa-pessoas-visual { grid-area: mapa; min-width: 0; }
+.mapa-pessoas-detalhes { grid-area: detalhes; }
+.mapa-regioes {
+  width: 100%;
+  height: var(--mapa-altura);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #edf3f7;
+}
+.mapa-regioes[hidden] { display: none; }
+.mapa-pessoas-legenda { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: .75rem; }
+.mapa-pessoas-legenda i { width: 74px; height: 8px; border: solid 1px #415a6e50 ; border-radius: 999px; background: linear-gradient(90deg, #ffffff, #b0f801); }
+.mapa-pessoas-selecao, .mapa-pessoas-aviso { margin: 8px 0 0; }
+.mapa-pessoas-ranking {
+  grid-area: lista;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  max-height: var(--mapa-altura);
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-end);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--green) transparent;
+}
+.mapa-pessoas-conteudo:has(.mapa-regioes:not([hidden])) .mapa-pessoas-ranking { height: var(--mapa-altura); }
+.mapa-pessoas-ranking::-webkit-scrollbar { width: 8px; }
+.mapa-pessoas-ranking::-webkit-scrollbar-track { background: transparent; }
+.mapa-pessoas-ranking::-webkit-scrollbar-thumb { background: var(--green); border-radius: 999px; }
+.mapa-pessoas-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.mapa-pessoas-ranking small { grid-column: 1 / -1; }
+.mapa-pessoas-ranking .table-link { text-align: start; }
+.mapa-pessoas-ranking .table-link[aria-pressed="true"] { text-decoration: underline; }
+.mapa-pessoas-fonte { margin: 10px 0 0; font-size: .75rem; text-align: center; }
+.mapa-pessoas-fonte a { text-decoration: underline; }
+@media (max-width: 780px) {
+  .mapa-pessoas {
+    --mapa-colunas: minmax(0, 1fr);
+    --mapa-altura: clamp(320px, 56vh, 480px);
+  }
+  .mapa-pessoas-conteudo { grid-template-areas: "mapa" "detalhes" "lista"; row-gap: 8px; }
+  .mapa-pessoas-conteudo .mapa-pessoas-ranking { max-height: 270px; }
+}

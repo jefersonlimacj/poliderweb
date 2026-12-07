@@ -1,0 +1,38 @@
+.operacao-api > header {
+  background: var(--navy);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .7rem max(1rem, calc((100% - 74rem) / 2));
+}
+.operacao-api > header a { margin-right: auto; background: white; border-radius: 12px; }
+.operacao-api > header img { display: block; width: 100px; }
+.operacao-api > main { width: min(74rem, calc(100% - 2rem)); margin: 2rem auto; }
+.operacao-api nav, .operacao-api .acoes { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.operacao-api nav a { color: var(--navy); padding: .6rem .9rem; font-weight: 600; border-radius: var(--round-pill); }
+.operacao-api nav a.active { background: var(--softgreen); color: var(--green); }
+.operacao-api .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; align-items: start; }
+.operacao-api .painel, .login-card .painel { background: var(--card); border: 1px solid var(--line); border-radius: var(--round-card); padding: 1.25rem; margin: 1rem 0; }
+.operacao-api .grade .painel { margin: 0; }
+.operacao-api h2, .login-card .painel h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+.operacao-api label, .login-card .painel label { display: grid; gap: .3rem; margin-bottom: .8rem; }
+.operacao-api :is(input, select), .login-card .painel :is(input, select), .login-card > label select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--round-control);
+  padding: .55rem .7rem;
+  max-width: 100%;
+}
+.operacao-api button, .login-card .painel button {
+  border: 0;
+  font: inherit;
+  padding: .55rem .9rem;
+  background: var(--green);
+  color: white;
+  border-radius: var(--round-pill);
+}
+.operacao-api button:disabled, .login-card .painel button:disabled { cursor: wait; opacity: .65; }
+.operacao-api [role=alert], .login-card .painel [role=alert] { color: #a52b20; }
+.operacao-api ul { padding-left: 1.2rem; }
+.operacao-api li + li { margin-top: .6rem; }

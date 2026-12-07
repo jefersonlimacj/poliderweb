@@ -1,0 +1,16 @@
+/* Raios compartilhados entre o institucional, os acessos e os painéis. */
+:root{--round-surface:36px;--round-card:28px;--round-control:22px;--round-button:16px;--round-pill:999px}:where(.app, .stage, .timeline, .cta, .showcase-screen, .plan-card, .panel, .metric, .quick-start, .login-card, .queue-main, dialog){border-radius:var(--round-surface)}body .app, body .stage, body .timeline, body .cta, body .showcase-screen, body .plan-card, body .panel, body .metric, body .quick-start, body dialog, body dialog.person-modal, body .login-card, body.login-page .login-card, body .queue-main, #platformLogin{
+ border-radius:var(--round-surface)
+}body .flow, body .quick-card, body .team-note, body .sidebar .team-note, body .team-metrics>div, body .profile-options, body .birthday-card, body .birthday-entry, body .event-choices, body .plan-price, body .showcase-preview, body .device-screen, body .device.phone .device-screen, body .floating, body .stat{
+ border-radius:var(--round-card)
+}
+body .field input,body .field select,body .field textarea,body select,body .search,
+body .sideitem,body .quick-icon,body .workspace-icon,
+body .metric-icon,body .avatar,body .toast{border-radius:var(--round-control)}
+body .pill,body .status-pill,body .tag,body .count,body .small-pill{border-radius:var(--round-pill)}
+body :is(button, .btn, .nav, .filter-chip),
+body :is(.record .btn, .sidebar .nav, .sidebar .account, .profile-options button, .profile-options a, .tabs button){
+ border-radius:var(--round-button)
+}
+body .modal-footer,body .person-modal .modal-footer{border-radius:0 0 var(--round-surface) var(--round-surface)}
+@media(max-width:760px){:root{--round-surface:32px;--round-card:24px;--round-control:19px}}
