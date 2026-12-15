@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { DocumentNode } from 'graphql'
 import { skipToken, useApolloClient, useQuery } from '@apollo/client/react'
 import type { Etiqueta, EtiquetaDetalhada, Evento, Flag, Gabinete, Identidade, IndicadoresEvento, Membro, Natureza, Pessoa } from '../polider/dados'
-import { ACESSO_PESSOA, CHAMADA, ETIQUETA, EVENTO, FLAGS, IDENTIDADE_GABINETE, INDICADORES, PAINEL, PESSOA, FILA, TOTAIS_ATALHOS } from './operacoesGabinete'
+import { ACESSO_PESSOA, CANAIS_ATENDIMENTO, CHAMADA, ETIQUETA, EVENTO, FLAGS, IDENTIDADE_GABINETE, INDICADORES, PAINEL, PESSOA, FILA, TOTAIS_ATALHOS } from './operacoesGabinete'
 
 export const tamanhoPagina = 20
 const opcoesConsulta = { fetchPolicy: 'cache-and-network' as const }
@@ -13,7 +13,7 @@ export type IndicadoresGabinete = {
 }
 export type Painel = {
   prioridades: Etiqueta[]; agenda: Etiqueta[]
-  movimentacoesRecentes: { id: string; etiquetaId: string; titulo: string; tipo: Natureza; autor: string | null; statusNovo: string | null; movimentacao: string; criadoEm: string }[]
+  movimentacoesRecentes: { id: string; etiquetaId: string; protocolo: string; tipo: Natureza; autor: string | null; statusNovo: string | null; movimentacao: string; criadoEm: string }[]
   aniversariantesHoje: (Identidade & { telefone: string | null; telefoneSecundario: string | null })[]
 }
 type Fila = { dia: string; total: number; vezAtual: { id: string; pessoa: Identidade } | null; atendimentos: Etiqueta[]; posicoes: number[] }
@@ -49,6 +49,9 @@ export function useEtiqueta(id?: string) {
 }
 export function useFlags(habilitado = true) {
   return useQuery<{ flagsPessoa: Flag[] }>(FLAGS, habilitado ? opcoesConsulta : skipToken)
+}
+export function useCanaisAtendimento() {
+  return useQuery<{ canaisAtendimento: Identidade[] }>(CANAIS_ATENDIMENTO, opcoesConsulta)
 }
 export function useFila(pagina: number, habilitado = true, filtros?: Record<string, string | undefined>) {
   return useQuery<{ filaAtendimentoHoje: Fila }>(FILA, habilitado ? { ...opcoesConsulta,

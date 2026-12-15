@@ -5,6 +5,7 @@ import { Dashboard } from "./Dashboard";
 import { abas } from "./navegacao";
 import type { Aba, Filtro } from "./navegacao";
 import { JanelasGabinete } from "./Detalhes";
+import { PerfilPessoa } from "./PerfilPessoa";
 import type { ContextoCadastro, Janela } from "./Cadastros";
 import { dataTexto, dia, iniciais, papeis, tipos } from "./dados";
 import type { Gabinete as Espaco, Membro } from "./dados";
@@ -198,6 +199,7 @@ export function Gabinete({
       ? solicitada
       : "dashboard";
   const eventoId = aba === "eventos" ? params.get("evento") : null;
+  const pessoaId = aba === "pessoas" ? params.get("pessoa") : null;
   const filtroPedido = params.get("filtro") as Filtro;
   const filtros: Filtro[] =
     aba === "agenda"
@@ -222,10 +224,10 @@ export function Gabinete({
     return () => clearTimeout(id);
   }, [toast]);
   useEffect(() => {
-    document.title = abas[aba].nome + " · Políder";
+    document.title = (pessoaId ? "Perfil da pessoa" : abas[aba].nome) + " · Políder";
     const etiqueta = atalhosRef.current?.querySelector<HTMLDetailsElement>("details.cadastroEtiqueta");
     if (etiqueta) etiqueta.open = true;
-  }, [aba]);
+  }, [aba, pessoaId]);
 
   function navegar(novaAba: Aba, novoFiltro: Filtro = "all") {
     const novos: Record<string, string> = {};
@@ -254,7 +256,17 @@ export function Gabinete({
     }
   }
   const contexto: ContextoCadastro = {
-    abrir,
+    abrir: destino => {
+      if (destino.tipo !== "pessoa") {
+        abrir(destino);
+        return;
+      }
+      abrir(null);
+      if (destino.id === pessoaId) return;
+      definirParams({ aba: "pessoas", pessoa: destino.id });
+      definirMenu(false);
+      window.scrollTo(0, 0);
+    },
     abrirEvento,
     fechar: () => abrir(null),
     aviso: definirToast,
@@ -380,7 +392,9 @@ export function Gabinete({
           </div>
         </header>
         <main>
-          {eventoId ? (
+          {pessoaId ? (
+            <PerfilPessoa key={pessoaId} id={pessoaId} contexto={contexto} voltar={() => navegar("pessoas")} />
+          ) : eventoId ? (
             <PainelEvento key={eventoId} id={eventoId} contexto={contexto} voltar={() => navegar("eventos")} />
           ) : <>
           <div className="page-heading">

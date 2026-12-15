@@ -35,7 +35,7 @@ export function ZonaPerigosaGabinete({ gabinete, fechar, aviso, aposExcluir }: {
       fechar()
     }} />
 
-  return <Modal titulo={gabinete.nome} legenda="ZONA PERIGOSA" classe="gabinete-zona-perigosa" fechar={fechar}>
+  return <Modal titulo={gabinete.nome} legenda="ZONA PERIGOSA" classe="gabinete-zona-perigosa" fechar={fechar} rodape={<RodapeModal fechar={fechar} />}>
     <div className="modal-body gabinete-perigo-corpo">
       <p className="gabinete-perigo-alerta">As duas ações são irreversíveis e exigem a senha do Owner.</p>
       {(Object.keys(opcoes) as Operacao[]).map(chave => <div key={chave} className="gabinete-perigo-opcao">
@@ -43,7 +43,7 @@ export function ZonaPerigosaGabinete({ gabinete, fechar, aviso, aposExcluir }: {
         <button type="button" className="btn gabinete-perigo" onClick={() => definirOperacao(chave)}>{opcoes[chave].titulo}</button>
       </div>)}
     </div>
-    <RodapeModal fechar={fechar} />
+
   </Modal>
 }
 
@@ -68,7 +68,12 @@ function ConfirmarAcaoGabinete({ gabinete, operacao, aviso, voltar, concluir }: 
   }
 
   return <Modal titulo={opcao.titulo} legenda="ZONA PERIGOSA" classe="gabinete-zona-perigosa"
-    fechar={() => { if (!acao.salvando) voltar() }}><form onSubmit={enviar}>
+    fechar={() => { if (!acao.salvando) voltar() }} rodape={<div className="modal-footer">
+      <button className="btn" type="button" onClick={voltar} disabled={acao.salvando}>Voltar</button>
+      <button form="form-modal-confirmar-gabinete" className="btn gabinete-perigo gabinete-perigo-confirmar" type="submit" disabled={acao.salvando || slug !== gabinete.slug}>
+        {acao.salvando ? 'Processando…' : opcao.titulo}
+      </button>
+    </div>}><form id="form-modal-confirmar-gabinete" onSubmit={enviar}>
     <div className="modal-body gabinete-perigo-corpo">
       <div className="gabinete-perigo-alerta">
         <strong>Esta ação é irreversível.</strong>
@@ -80,11 +85,6 @@ function ConfirmarAcaoGabinete({ gabinete, operacao, aviso, voltar, concluir }: 
       <Campo rotulo="Senha do Owner" name="senha" type="password" autoComplete="current-password" required disabled={acao.salvando} />
       {acao.erro && <p className="gabinete-perigo-alerta" role="alert">{acao.erro}</p>}
     </div>
-    <div className="modal-footer">
-      <button className="btn" type="button" onClick={voltar} disabled={acao.salvando}>Voltar</button>
-      <button className="btn gabinete-perigo gabinete-perigo-confirmar" type="submit" disabled={acao.salvando || slug !== gabinete.slug}>
-        {acao.salvando ? 'Processando…' : opcao.titulo}
-      </button>
-    </div>
+
   </form></Modal>
 }

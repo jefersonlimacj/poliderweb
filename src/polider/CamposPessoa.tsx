@@ -20,8 +20,8 @@ export function CamposPessoa({ contexto: c }: { contexto: ContextoCadastro }) {
   if (c.gabinete.plano.permiteLiderancas) campos.push({ nome: 'liderancaId', rotulo: 'Liderança' })
   const obrigatorios = new Set(c.gabinete.camposObrigatoriosPessoa)
 
-  return <Modal titulo="Campos obrigatórios" legenda="CADASTRO DE PESSOAS" fechar={c.fechar}>
-    <form onSubmit={async e => {
+  return <Modal titulo="Campos obrigatórios" legenda="CADASTRO DE PESSOAS" fechar={c.fechar} rodape={<RodapeModal formulario="form-modal-campos-pessoa" fechar={c.fechar} salvar="Salvar campos" salvando={acao.salvando} />}>
+    <form id="form-modal-campos-pessoa" onSubmit={async e => {
       e.preventDefault()
       const selecionados = new FormData(e.currentTarget).getAll('campos')
       const resultado = await acao.executar<CampoObrigatorioPessoa[]>(DEFINIR_CAMPOS,
@@ -40,7 +40,7 @@ export function CamposPessoa({ contexto: c }: { contexto: ContextoCadastro }) {
         </div>
       </div>
       {acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-      <RodapeModal fechar={c.fechar} salvar="Salvar campos" salvando={acao.salvando} />
+
     </form>
   </Modal>
 }

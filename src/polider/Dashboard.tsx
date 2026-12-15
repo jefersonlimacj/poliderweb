@@ -10,10 +10,10 @@ import type { Aba, Filtro } from './navegacao'
 export function LinhaPrioridade({ etiqueta: t, abrir }: { etiqueta: Etiqueta; abrir: (id: string) => void }) {
   const prazo = t.solicitacao?.prazoEm
   return <button className="priority-row" onClick={() => abrir(t.id)}><Avatar nome={t.pessoa.nome} />
-    <div className="priority-main"><span className="priority-title">{t.titulo}</span>
-      <div className="priority-meta"><span>{t.pessoa.nome}</span><span>·</span><span className="type">{naturezas[t.tipo].nome}</span></div></div>
+    <div className="priority-main"><span className="priority-title">{naturezas[t.tipo].nome} · {t.protocolo}</span>
+      <div className="priority-meta"><span>{t.pessoa.nome}</span></div></div>
     <div className="priority-end"><Estado etiqueta={t} />
-      <time>{prazo ? (vencido(t) ? 'Venceu em ' : 'Até ') + dataTexto(prazo) : t.protocolo}</time></div><Icone nome="chevron" />
+      {prazo && <time>{(vencido(t) ? 'Venceu em ' : 'Até ') + dataTexto(prazo)}</time>}</div><Icone nome="chevron" />
   </button>
 }
 
@@ -82,7 +82,7 @@ export function Dashboard({ navegar, abrir, aniversarios, agendaDisponivel }: {
           aria-label={dataTexto(data, { weekday: 'long', day: 'numeric', month: 'long' })} aria-pressed={data === dataAgenda} onClick={() => definirDataAgenda(data)}>
           <span>{['S', 'T', 'Q', 'Q', 'S', 'S', 'D'][i]}</span><b>{Number(data.slice(-2))}</b></button>)}</div>
         <div className="agenda-list">{agenda.length ? agenda.slice(0, 3).map(t => <article key={t.id} className="appointment">
-          <time>{hora(compromisso(t))}</time><div className="appointment-body"><button onClick={() => abrir(t.id)}><h3>{t.titulo}</h3><p><Icone nome="pin" />{localCompromisso(t) || 'Local a definir'}</p></button></div>
+          <time>{hora(compromisso(t))}</time><div className="appointment-body"><button onClick={() => abrir(t.id)}><h3>{naturezas[t.tipo].nome} · {t.protocolo}</h3><p><Icone nome="pin" />{localCompromisso(t) || 'Local a definir'}</p></button></div>
         </article>) : painel.data && <Vazio titulo="Agenda livre neste dia." />}</div>
         {agendaDisponivel && <button className="agenda-bottom" onClick={() => navegar('agenda')}>Ver agenda completa</button>}
       </section>
@@ -91,7 +91,7 @@ export function Dashboard({ navegar, abrir, aniversarios, agendaDisponivel }: {
       <section className="panel movement-panel"><div className="panel-heading"><div><h2>Movimentações recentes</h2><p>O trabalho da equipe, passo a passo.</p></div><Icone nome="activity" classe="muted-icon" /></div>
         <div className="activity-list">{movimentos.length ? movimentos.map(a => <div key={a.id} className="activity">
           <span className="activity-icon"><Icone nome="activity" /></span><div className="activity-content">
-            <button className="table-link" onClick={() => abrir(a.etiquetaId)}>{a.titulo}</button>
+            <button className="table-link" onClick={() => abrir(a.etiquetaId)}>{naturezas[a.tipo].nome} · {a.protocolo}</button>
             <small>{[a.autor, rotulo(a.statusNovo || a.movimentacao)].filter(Boolean).join(' · ')}</small></div>
           <time>{dia(new Date(a.criadoEm)) === hoje ? hora(a.criadoEm) : dataTexto(a.criadoEm)}</time></div>) :
           painel.data && <Vazio titulo="Nenhuma movimentação por enquanto." />}</div>

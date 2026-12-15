@@ -81,10 +81,59 @@ body:has(.gabinete-shell) :is(a, button, input, select, textarea):focus-visible 
   flex-wrap: wrap;
   gap: 8px;
 }
+.detalhe-etiqueta-modal {
+  width: min(680px, calc(100% - 24px));
+}
+.perfil-pessoa { display: grid; gap: 20px; min-width: 0; }
+.perfil-pessoa-voltar { justify-self: start; }
+.perfil-pessoa-voltar svg { transform: rotate(180deg); }
+.perfil-pessoa-cabecalho { padding: clamp(16px, 3vw, 28px); }
+.perfil-pessoa-topo,
+.perfil-pessoa-identidade,
+.perfil-pessoa-acoes,
+.perfil-pessoa-selos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.perfil-pessoa-topo { justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.perfil-pessoa-identidade { min-width: 0; }
+.perfil-pessoa-identidade > .avatar { flex: 0 0 auto; width: 54px; height: 54px; }
+.perfil-pessoa-identidade h1 { margin: 0 0 5px; overflow-wrap: anywhere; }
+.perfil-pessoa-acoes, .perfil-pessoa-selos { flex-wrap: wrap; }
+.perfil-pessoa-dados {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.perfil-pessoa-etiquetas { min-width: 0; }
 .etiquetas-vinculadas-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+.etiquetas-vinculadas-acoes > .btn {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.etiquetas-vinculadas-acoes:not(:empty) + .etiqueta-origem { margin-top: 10px; }
+.etiquetas-vinculadas-acoes .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.etiqueta-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.atribuicao-etiqueta {
+  display: grid;
+  gap: 12px;
+}
+.atribuicao-etiqueta > .btn {
+  justify-self: start;
 }
 .marcacoes-painel .panel-heading { flex-wrap: wrap; }
 :is(.pessoas-painel, .marcacoes-painel, .etiquetas-painel):has(.seletor-menu) { overflow: visible; }

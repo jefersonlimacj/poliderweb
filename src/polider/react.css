@@ -109,35 +109,28 @@ dialog[open] {
 }
 .modal-footer { flex-wrap: wrap; }
 .modal-footer button:disabled { cursor: default; opacity: .55; }
-.detalhe-pessoa-modal {
-  --altura-rodape-pessoa: 4.75rem;
-  /* Prolonga o fundo do rodapé por baixo do espaço reservado à barra de rolagem. */
-  background: linear-gradient(var(--bg), var(--bg)) bottom / 100% var(--altura-rodape-pessoa) no-repeat var(--card);
+.modal-padrao {
+  --recuo-modal: clamp(12px, 3vw, 22px);
 }
-.detalhe-pessoa-modal .modal-scroll { scroll-padding-block-end: var(--altura-rodape-pessoa); }
-.detalhe-pessoa-modal .modal-footer {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  height: var(--altura-rodape-pessoa);
-  align-items: center;
-  flex-wrap: nowrap;
-  padding-block: 0;
+.modal-padrao > .modal-scroll { scrollbar-gutter: stable both-edges; }
+.modal-padrao .modal-scroll :is(.modal-top, .modal-body) {
+  padding-inline: var(--recuo-modal);
+}
+.modal-padrao .modal-body > .detail-history { inline-size: 100%; }
+.modal-padrao > .modal-footer {
+  flex-shrink: 0;
+  padding-inline: calc(var(--recuo-modal) + 8px);
   border-radius: 0;
 }
-.detalhe-pessoa-modal .modal-footer .btn { min-width: 0; text-align: center; }
-.detalhe-pessoa-modal .modal-footer .btn svg { flex-shrink: 0; }
-@media (max-width: 520px) {
-  .detalhe-pessoa-modal .modal-footer { justify-content: center; padding-inline: 8px; gap: 4px; }
-  .detalhe-pessoa-modal .modal-footer .btn {
-    min-width: min-content;
-    height: 48px;
-    padding: 6px 5px;
-    gap: 4px;
-    line-height: 1.2;
-  }
-  .detalhe-pessoa-modal .modal-footer .btn svg { width: 14px; height: 14px; }
+.modal-padrao > .modal-footer .btn { min-width: 0; text-align: center; }
+.modal-padrao > .modal-footer .btn svg { flex-shrink: 0; }
+.modal-link-pessoa { margin-top: 6px; }
+.link-perfil-pessoa {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 .event-choices.field input[type="radio"],
 .event-choices.field input[type="checkbox"] {
@@ -266,9 +259,6 @@ dialog.person-modal {
   width: min(936px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
 }
-.person-modal .modal-top,
-.person-modal .modal-body,
-.person-modal .modal-footer { padding-inline: 22px; }
 .person-modal .form-intro { font-size: .8125rem; }
 .person-modal .person-fields .field { font-size: .8125rem; }
 .person-modal .person-fields .field :is(input, select),
@@ -345,11 +335,6 @@ dialog.person-modal {
 
 @media (max-width: 760px) {
   dialog.person-modal { width: min(650px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
-  .person-modal .modal-top,
-  .person-modal .modal-body,
-  .person-modal .modal-footer { padding-inline: 16px; }
-  .person-modal .modal-top { position: sticky; top: 0; z-index: 4; background: var(--card); }
-  .person-modal .modal-footer { position: sticky; bottom: 0; z-index: 4; }
   .person-modal .modal-footer .btn { min-height: 44px; }
   .person-modal .modal-footer .btn:first-child { flex: 0 0 auto; }
   .person-modal .modal-footer .btn.primary { flex: 1; white-space: nowrap; }

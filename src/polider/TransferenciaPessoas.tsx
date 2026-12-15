@@ -130,8 +130,9 @@ function ImportacaoPessoas({ permiteLiderancas, exigeLideranca, fechar, baixarMo
     }
   }
 
-  return <Modal titulo="Importar pessoas" legenda="CADASTRO" fechar={fechar}>
-    <form onSubmit={enviar}>
+  return <Modal titulo="Importar pessoas" legenda="CADASTRO" fechar={fechar} rodape={<RodapeModal formulario="form-modal-importacao" fechar={fechar} salvar={concluida ? undefined : podeConfirmar ? 'Confirmar importação' : 'Validar CSV'}
+        salvando={ocupada} />}>
+    <form id="form-modal-importacao" onSubmit={enviar}>
       <div className="modal-body pessoas-csv">
         {!concluida && <>
           <p className="form-intro">Use um CSV UTF-8 de até 2 MB e 5.000 pessoas. Use DD/MM/AAAA ou AAAA-MM-DD para datas.</p>
@@ -170,8 +171,7 @@ function ImportacaoPessoas({ permiteLiderancas, exigeLideranca, fechar, baixarMo
         </div>}
       </div>
       {(erro || erroModelo) && <p className="form-error" role="alert">{erro || erroModelo}</p>}
-      <RodapeModal fechar={fechar} salvar={concluida ? undefined : podeConfirmar ? 'Confirmar importação' : 'Validar CSV'}
-        salvando={ocupada} />
+
     </form>
   </Modal>
 }

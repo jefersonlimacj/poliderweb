@@ -41,7 +41,7 @@ function PlanoForm({ item, fechar, aviso }: { item?: Plano; fechar: () => void; 
     } : { input }
     if (await acao.executar(item ? GRAVAR_PLANO.editar : GRAVAR_PLANO.novo, variaveis, 'Plano salvo.')) fechar()
   }
-  return <Modal titulo={item ? 'Editar plano' : 'Cadastrar plano'} fechar={fechar}><form onSubmit={enviar}>
+  return <Modal titulo={item ? 'Editar plano' : 'Cadastrar plano'} fechar={fechar} rodape={<RodapeModal formulario="form-modal-plano" fechar={fechar} salvar="Salvar plano" salvando={acao.salvando} />}><form id="form-modal-plano" onSubmit={enviar}>
     <div className="modal-body fields"><Campo name="nome" rotulo="Nome" defaultValue={item?.nome} required maxLength={100} />
       {!item && <Campo name="codigo" rotulo="Código" maxLength={50} required />}
       <Campo name="limiteUsuarios" rotulo="Limite de usuários" type="number" min={1} defaultValue={item?.limiteUsuarios} required />
@@ -50,7 +50,7 @@ function PlanoForm({ item, fechar, aviso }: { item?: Plano; fechar: () => void; 
       <Campo name="limiteArmazenamentoMB" rotulo="Armazenamento em MB" type="number" min={0} defaultValue={item?.limiteArmazenamentoMB} required />
       <fieldset className="event-choices full"><legend>Recursos</legend>{recursos.map(([chave, texto]) =>
         <label key={chave}><input type="checkbox" name={chave} defaultChecked={item?.[chave]} /> {texto}</label>)}</fieldset>
-    </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}<RodapeModal fechar={fechar} salvar="Salvar plano" salvando={acao.salvando} />
+    </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
   </form></Modal>
 }
 
@@ -96,7 +96,7 @@ function GabineteForm({ item, tipo, fechar, aviso }: { item?: Gabinete; tipo: Ac
       tipo === 'bloquear' ? { id, motivo: v.motivo } : { input: { tenantId: id, nome: v.nome, email: v.email, senha } }
     if (await acao.executar(operacao, variaveis, 'Gabinete atualizado.')) fechar()
   }
-  return <Modal titulo={titulos[tipo]} fechar={fechar}><form onSubmit={enviar}><div className="modal-body fields">
+  return <Modal titulo={titulos[tipo]} fechar={fechar} rodape={<RodapeModal formulario="form-modal-plataforma" fechar={fechar} salvar="Salvar" salvando={acao.salvando} />}><form id="form-modal-plataforma" onSubmit={enviar}><div className="modal-body fields">
     {tipo === 'dados' && <><Campo name="nome" rotulo="Nome do gabinete" defaultValue={item?.nome} required maxLength={150} />
       {!item && <Campo name="slug" rotulo="Identificador do gabinete" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="nome-do-gabinete" required />}
       <Campo name="emailContato" rotulo="E-mail de contato" type="email" defaultValue={item?.emailContato ?? undefined} />
@@ -108,7 +108,7 @@ function GabineteForm({ item, tipo, fechar, aviso }: { item?: Gabinete; tipo: Ac
     {tipo === 'bloquear' && <Campo name="motivo" rotulo="Motivo" maxLength={255} classe="full" required />}
     {tipo === 'lider' && <><Campo name="nome" rotulo="Nome" required /><Campo name="email" rotulo="E-mail" type="email" required />
       <Campo name="senha" rotulo="Senha inicial" type="password" {...atributosNovaSenha} required /></>}
-  </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}<RodapeModal fechar={fechar} salvar="Salvar" salvando={acao.salvando} /></form></Modal>
+  </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}</form></Modal>
 }
 function MetricaGabinete({ rotulo, valor, limite, descricao }: {
   rotulo: string
@@ -192,7 +192,7 @@ function Sellers({ aviso }: { aviso: (texto: string) => void }) {
           {s.ativo ? 'Desativar' : 'Ativar'}</button></td></tr>)}</Tabela> : !consulta.loading && !consulta.error && <Vazio titulo="Nenhum Seller cadastrado." />}
     <Paginacao pagina={pagina} definir={definirPagina} temMais={consulta.temMais} loading={consulta.loading} />
     {acao.erro && !form && <p role="alert" className="form-error">{acao.erro}</p>}
-    {form && <Modal titulo={item ? 'Editar Seller' : 'Cadastrar Seller'} fechar={() => definirForm(null)}><form onSubmit={async e => {
+    {form && <Modal titulo={item ? 'Editar Seller' : 'Cadastrar Seller'} fechar={() => definirForm(null)} rodape={<RodapeModal formulario="form-modal-seller" fechar={() => definirForm(null)} salvar="Salvar Seller" salvando={acao.salvando} />}><form id="form-modal-seller" onSubmit={async e => {
       e.preventDefault()
       const v = campos(e.currentTarget)
       const input = { nome: v.nome, email: v.email, ...(item ? {} : { senha: new FormData(e.currentTarget).get('senha') }) }
@@ -201,7 +201,7 @@ function Sellers({ aviso }: { aviso: (texto: string) => void }) {
       <Campo name="email" rotulo="E-mail" type="email" required defaultValue={item?.email} />
       {!item && <Campo name="senha" rotulo="Senha inicial" type="password" {...atributosNovaSenha} required />}
     </div>{acao.erro && <p role="alert" className="form-error">{acao.erro}</p>}
-      <RodapeModal fechar={() => definirForm(null)} salvar="Salvar Seller" salvando={acao.salvando} /></form></Modal>}
+      </form></Modal>}
   </section>
 }
 export function Plataforma({ sair }: { sair: () => void }) {

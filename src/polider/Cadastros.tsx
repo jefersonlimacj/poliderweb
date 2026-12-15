@@ -11,6 +11,7 @@ import {
 import { dadosPessoa, dataFormulario, dia, naturezas, papeis, paraApi, rotulo, rotulosContato } from './dados'
 import type { Etiqueta, Evento, Flag, Gabinete, Identidade, Lideranca, Membro, Natureza, Papel, Pessoa } from './dados'
 import { CamposLocalidadePessoa } from './CamposLocalidadePessoa'
+import { CampoCanalAtendimento } from './CampoCanalAtendimento'
 import { EscolherRegistro } from './EscolherRegistro'
 import { SeletorLideranca } from './SeletorLideranca'
 import { SeletorPessoa } from './SeletorPessoa'
@@ -90,8 +91,10 @@ function FormularioPessoa({ janela, contexto: c, atual }: {
     if (janela.paraEtiqueta) c.abrir({ ...janela.paraEtiqueta, pessoaId: resultado.valor.id })
     else c.fechar()
   }
-  return <Modal titulo={atual ? 'Editar pessoa' : 'Nova pessoa'} classe="person-modal" fechar={c.fechar}>
-    <form onSubmit={enviar}><div className="modal-body">
+  return <Modal titulo={atual ? 'Editar pessoa' : 'Nova pessoa'} pessoa={atual} classe="person-modal" fechar={c.fechar} rodape={<div className="modal-footer"><button type="button" className="btn" onClick={c.fechar}>Cancelar</button>
+        <button form="form-modal-pessoa" type="submit" className="btn primary" disabled={acao.salvando}><Icone nome="check" />
+          {acao.salvando ? 'Salvando…' : atual ? 'Salvar alterações' : 'Cadastrar pessoa'}</button></div>}>
+    <form id="form-modal-pessoa" onSubmit={enviar}><div className="modal-body">
       <p className="form-intro">Organize as informações da pessoa em um só lugar. Preencha os campos marcados com *.</p>
       {atual?.cpfPendente && <p className="form-intro">CPF pendente. Confira o número no documento da pessoa e salve o cadastro.</p>}
       <fieldset className="person-section"><legend><Icone nome="users" />Dados pessoais e contatos</legend><div className="person-fields">
@@ -114,9 +117,7 @@ function FormularioPessoa({ janela, contexto: c, atual }: {
           bairroObrigatorio={obrigatorios.includes('bairro')} />
       </div></fieldset>
     </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-      <div className="modal-footer"><button type="button" className="btn" onClick={c.fechar}>Cancelar</button>
-        <button type="submit" className="btn primary" disabled={acao.salvando}><Icone nome="check" />
-          {acao.salvando ? 'Salvando…' : atual ? 'Salvar alterações' : 'Cadastrar pessoa'}</button></div></form>
+      </form>
   </Modal>
 }
 
@@ -155,7 +156,7 @@ export function CadastroEtiqueta({ janela, contexto: c }: { janela: Extract<Jane
     }
     const fd = new FormData(e.currentTarget)
     const v = campos(e.currentTarget)
-    const dados = { pessoaId, titulo: v.titulo, descricao: v.descricao || null, responsavelId, etiquetaOrigemId: janela.origem?.id }
+    const dados = { pessoaId, titulo: v.titulo || undefined, descricao: v.descricao || null, responsavelId, etiquetaOrigemId: janela.origem?.id }
     const input = { dados, ...(
       tipo === 'SOLICITACAO' ? { prazoEm: paraApi(v.prazoEm), encaminhamento: v.encaminhamento || null } :
       tipo === 'AGENDAMENTO' ? { inicioEm: paraApi(v.inicioEm), fimEm: paraApi(v.fimEm), local: v.local || null } :
@@ -169,7 +170,10 @@ export function CadastroEtiqueta({ janela, contexto: c }: { janela: Extract<Jane
       else c.abrir({ tipo: 'etiqueta', id: resultado.valor.id })
     }
   }
-  return <Modal titulo={janela.evento ? 'Nova participação' : 'Nova etiqueta'} fechar={c.fechar}><form onSubmit={enviar}>
+  return <Modal titulo={janela.evento ? 'Nova participação' : 'Nova etiqueta'} pessoa={janela.origem?.pessoa ?? pessoaSelecionada ?? pessoa}
+    fechar={c.fechar} rodape={<div className="modal-footer"><button type="button" className="btn" onClick={c.fechar}>Cancelar</button>
+      <button form="form-modal-etiqueta" className="btn primary" disabled={!tipo || acao.salvando || (tipo === 'PARTICIPACAO' && !evento)}>
+        {janela.evento ? 'Registrar participação' : 'Criar etiqueta'}</button></div>}><form id="form-modal-etiqueta" onSubmit={enviar}>
     <div className="modal-body">
       {janela.evento ? <p className="form-intro">{janela.evento.titulo}</p> : <p className="form-intro">
         {janela.origem ? 'Continuação de ' + janela.origem.protocolo : 'Escolha a natureza para ver os campos do cadastro.'}
@@ -180,19 +184,18 @@ export function CadastroEtiqueta({ janela, contexto: c }: { janela: Extract<Jane
             <option value="">Selecione a natureza</option>{c.naturezasDisponiveis.map(n => <option key={n} value={n}>{naturezas[n].nome}</option>)}
           </Selecao>}
         {tipo && <fieldset className="tag-dependent full"><div className="fields">
-          {janela.origem ? <div className="field full">Pessoa <strong>{janela.origem.pessoa.nome}</strong></div> : <div className="field full">
+          {!janela.origem && <div className="field full">
             <SeletorPessoa idBotao="cadastro-etiqueta-pessoa" valor={pessoaSelecionada ?? pessoa ?? null}
               escolher={item => { definirPessoa(item); definirErroPessoa(false) }} obrigatorio somenteAtivas erro={erroPessoa} />
             {erroPessoa && <p className="person-field-error" role="alert">Selecione uma pessoa.</p>}
             {pessoa?.lideranca && <small>Liderança: {pessoa.lideranca.nome}</small>}
             <button type="button" className="inline-create" onClick={() => c.abrir({ tipo: 'cadastroPessoa', paraEtiqueta: { ...janela, natureza: tipo } })}>+ Cadastrar pessoa</button>
           </div>}
-          <Campo name="titulo" rotulo="Título da etiqueta" classe="full" required maxLength={180}
-            defaultValue={janela.evento ? ('Participação · ' + janela.evento.titulo).slice(0, 180) : undefined} />
+          <Campo name="titulo" rotulo="Título da etiqueta (opcional)" classe="full" maxLength={180} />
           {c.podeGerir && <div className="field full"><EscolherRegistro<Membro> name="responsavel" rotulo="Responsável" consulta={EQUIPE}
             valor={responsavelId} escolher={definirResponsavel} inicial={c.membro} filtrar={m => m.ativo} pesquisavel={false} required /></div>}
           <label className="field full">Descrição<textarea name="descricao" maxLength={2000} /></label>
-          {tipo === 'ATENDIMENTO' && <Campo name="canal" rotulo="Canal" maxLength={60} />}
+          {tipo === 'ATENDIMENTO' && <CampoCanalAtendimento podeGerir={c.podeGerir} aviso={c.aviso} />}
           {tipo === 'SOLICITACAO' && <><Campo name="prazoEm" rotulo="Prazo de resposta" type="date" />
             <Campo name="encaminhamento" rotulo="Encaminhamento" /></>}
           {tipo === 'AGENDAMENTO' && <><Campo name="inicioEm" rotulo="Data e hora" type="datetime-local" /><Campo name="fimEm" rotulo="Término" type="datetime-local" />
@@ -207,9 +210,7 @@ export function CadastroEtiqueta({ janela, contexto: c }: { janela: Extract<Jane
         </div></fieldset>}
       </div>
     </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-    <div className="modal-footer"><button type="button" className="btn" onClick={c.fechar}>Cancelar</button>
-      <button className="btn primary" disabled={!tipo || acao.salvando || (tipo === 'PARTICIPACAO' && !evento)}>
-        {janela.evento ? 'Registrar participação' : 'Criar etiqueta'}</button></div>
+
   </form></Modal>
 }
 
@@ -254,7 +255,7 @@ export function CadastroEntidade({ janela, contexto: c }: { janela: Extract<Jane
   if (janela.tipo === 'evento' && janela.id && !evento) return <Modal titulo="Editar evento" fechar={c.fechar}>
     <EstadoConsulta loading={consulta.loading} error={consulta.error || (!consulta.loading ? new Error('Evento não encontrado.') : undefined)} />
   </Modal>
-  return <Modal titulo={titulos[janela.tipo]} fechar={c.fechar}><form onSubmit={enviar}>
+  return <Modal titulo={titulos[janela.tipo]} fechar={c.fechar} rodape={<RodapeModal formulario="form-modal-entidade" fechar={c.fechar} salvar="Salvar" salvando={acao.salvando} />}><form id="form-modal-entidade" onSubmit={enviar}>
     <div className="modal-body fields"><Campo name="nome" rotulo={janela.tipo === 'evento' ? 'Nome do evento' : janela.tipo === 'flag' ? 'Nome da Flag' : 'Nome completo'}
       defaultValue={evento?.titulo ?? atual?.nome} classe="full" required maxLength={janela.tipo === 'flag' ? 100 : janela.tipo === 'evento' ? 180 : 150} />
       {janela.tipo === 'lideranca' && <><Campo name="telefone" rotulo={rotulosContato.telefone} type="tel" maxLength={30} defaultValue={janela.atual?.telefone ?? undefined} />
@@ -277,5 +278,5 @@ export function CadastroEntidade({ janela, contexto: c }: { janela: Extract<Jane
           {(Object.keys(papeis) as Papel[]).filter(papel => janela.atual?.id !== c.membro.id || papel === 'LIDER')
             .map(papel => <option key={papel} value={papel}>{papeis[papel]}</option>)}</Selecao></>}
     </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-      <RodapeModal fechar={c.fechar} salvar="Salvar" salvando={acao.salvando} /></form></Modal>
+      </form></Modal>
 }

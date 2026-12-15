@@ -12,7 +12,7 @@ import type { Etiqueta, Identidade } from './dados'
 import { SeletorLideranca } from './SeletorLideranca'
 import { SeletorPessoa } from './SeletorPessoa'
 import { campos } from './formulario'
-import { Campo, EstadoConsulta, Icone, Modal, Paginacao, RodapeModal, Tabela, Vazio } from './interface'
+import { Campo, EstadoConsulta, Icone, LinkPerfilPessoa, Modal, Paginacao, RodapeModal, Tabela, Vazio } from './interface'
 import { dataMarcacao, statusMarcacao } from './formatosMarcacao'
 
 type CadastroCatalogo = 'especialidade' | 'medico'
@@ -71,10 +71,10 @@ export function CadastroMarcacao({ origem, contexto: c }: { origem?: Etiqueta; c
     ...(retorno ? [{ id: 'medico', titulo: 'Novo médico' } as const] : []),
   ] as const
 
-  return <Modal titulo="Nova marcação" legenda={origem ? 'ATENDIMENTO' : 'MARCAÇÕES'} fechar={c.fechar}>
+  return <Modal titulo="Nova marcação" legenda={origem ? 'ATENDIMENTO' : 'MARCAÇÕES'} pessoa={origem?.pessoa ?? pessoaSelecionada}
+    fechar={c.fechar} rodape={<RodapeModal formulario="form-modal-marcacao" fechar={voltar} salvar="Registrar marcação" salvando={acao.salvando} />}>
     {(origem || c.podeGerir) && <div className="modal-body marcacoes-origem">
       {origem && <dl className="detail-grid">
-        <div><dt>Pessoa</dt><dd>{origem.pessoa.nome}</dd></div>
         <div><dt>Data do atendimento</dt><dd>{dataMarcacao(data)} · {origem.protocolo}</dd></div>
         {mostrarLideranca && <div><dt>Liderança</dt><dd>{lideranca?.nome ?? (pessoa.loading ? 'Carregando…' : '—')}</dd></div>}
       </dl>}
@@ -94,7 +94,7 @@ export function CadastroMarcacao({ origem, contexto: c }: { origem?: Etiqueta; c
         definirCatalogo(null)
       }} />}
     </div>}
-    <form onSubmit={async evento => {
+    <form id="form-modal-marcacao" onSubmit={async evento => {
       evento.preventDefault()
       if (!pessoaId) {
         definirErroPessoa(true)
@@ -153,7 +153,7 @@ export function CadastroMarcacao({ origem, contexto: c }: { origem?: Etiqueta; c
         </label>
         {acao.erro && <p className="form-error full" role="alert">{acao.erro}</p>}
       </div>
-      <RodapeModal fechar={voltar} salvar="Registrar marcação" salvando={acao.salvando} />
+
     </form>
   </Modal>
 }
@@ -173,7 +173,7 @@ function DetalheMarcacao({ registro, inicial, contexto: c, fechar, aoEncerrar }:
   const concluir = desfecho === 'CONCLUIDA'
   const verbo = concluir ? 'Concluir' : 'Cancelar'
   const detalhes = [
-    ['Pessoa', pessoa.nome], ['Especialidade', registro.especialidade.nome], ['Tipo de exame', registro.tipoExame],
+    ['Especialidade', registro.especialidade.nome], ['Tipo de exame', registro.tipoExame],
     etiquetaId ? ['Data do atendimento', dataMarcacao(registro.dataAtendimento)] : ['Origem', 'Marcação avulsa'],
     ['Nº SUS', pessoa.numeroSus], ['CPF', pessoa.cpf], ['Data de nascimento', dataMarcacao(pessoa.dataNascimento)],
     [rotulosContato.telefone, pessoa.telefone], [rotulosContato.telefoneSecundario, pessoa.telefoneSecundario],
@@ -182,11 +182,20 @@ function DetalheMarcacao({ registro, inicial, contexto: c, fechar, aoEncerrar }:
     ...(registro.retorno ? [['Data da consulta anterior', dataMarcacao(registro.dataConsulta)],
       ['Médico', medico && medico.nome + ' · CRM-BA ' + medico.crmBa]] : []),
   ]
-  return <Modal titulo={desfecho ? verbo + ' marcação' : 'Detalhes da marcação'} legenda="MARCAÇÕES" fechar={fechar}>
+  return <Modal titulo={desfecho ? verbo + ' marcação' : 'Detalhes da marcação'} legenda="MARCAÇÕES" pessoa={pessoa} fechar={fechar} rodape={<div className="modal-footer">
+      <button type="button" className="btn" onClick={() => desfecho ? definirDesfecho(undefined) : fechar()}>{desfecho ? 'Voltar' : 'Fechar'}</button>
+      {desfecho ? <button className="btn primary" disabled={acao.salvando} onClick={async () => {
+        if (await acao.executar(ENCERRAR_MARCACAO, { id: registro.id, status: desfecho },
+          concluir ? 'Marcação concluída.' : 'Marcação cancelada.')) aoEncerrar()
+      }}>{acao.salvando ? 'Salvando…' : verbo + ' marcação'}</button> : registro.status === 'PENDENTE' && <>
+        <button type="button" className="btn" onClick={() => definirDesfecho('CANCELADA')}>Cancelar marcação</button>
+        <button type="button" className="btn primary" onClick={() => definirDesfecho('CONCLUIDA')}>Concluir marcação</button>
+      </>}
+    </div>}>
     <div className="modal-body">
       <span className={'status-pill' + classesStatus[registro.status]}>{statusMarcacao[registro.status]}</span>
       {desfecho
-        ? <p>Confirma {concluir ? 'a conclusão' : 'o cancelamento'} de {registro.tipoExame} para {pessoa.nome}?</p>
+        ? <p>Confirma {concluir ? 'a conclusão' : 'o cancelamento'} de {registro.tipoExame} para <LinkPerfilPessoa pessoa={pessoa} fechar={fechar} />?</p>
         : <>
           <dl className="detail-grid">{detalhes.map(([rotulo, valor]) =>
             <div key={rotulo}><dt>{rotulo}</dt><dd>{valor || '—'}</dd></div>)}</dl>
@@ -198,16 +207,7 @@ function DetalheMarcacao({ registro, inicial, contexto: c, fechar, aoEncerrar }:
         </>}
       {acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
     </div>
-    <div className="modal-footer">
-      <button type="button" className="btn" onClick={() => desfecho ? definirDesfecho(undefined) : fechar()}>{desfecho ? 'Voltar' : 'Fechar'}</button>
-      {desfecho ? <button className="btn primary" disabled={acao.salvando} onClick={async () => {
-        if (await acao.executar(ENCERRAR_MARCACAO, { id: registro.id, status: desfecho },
-          concluir ? 'Marcação concluída.' : 'Marcação cancelada.')) aoEncerrar()
-      }}>{acao.salvando ? 'Salvando…' : verbo + ' marcação'}</button> : registro.status === 'PENDENTE' && <>
-        <button type="button" className="btn" onClick={() => definirDesfecho('CANCELADA')}>Cancelar marcação</button>
-        <button type="button" className="btn primary" onClick={() => definirDesfecho('CONCLUIDA')}>Concluir marcação</button>
-      </>}
-    </div>
+
   </Modal>
 }
 
@@ -310,9 +310,9 @@ export function PainelMarcacoes({ contexto: c }: { contexto: ContextoCadastro })
     <Paginacao pagina={pagina} definir={definirPagina} temMais={consulta.temMais} loading={consulta.loading} />
     {detalhe && <DetalheMarcacao registro={detalhe.item} inicial={detalhe.acao} contexto={c} fechar={() => definirDetalhe(null)}
       aoEncerrar={() => { definirDetalhe(null); definirPagina(0) }} />}
-    {catalogo && <Modal titulo={catalogoTitulos[catalogo]} fechar={() => definirCatalogo(null)}>
+    {catalogo && <Modal titulo={catalogoTitulos[catalogo]} fechar={() => definirCatalogo(null)} rodape={<RodapeModal fechar={() => definirCatalogo(null)} />}>
       <div className="modal-body"><CadastroCatalogos tipo={catalogo} aviso={c.aviso} aoEscolher={() => definirCatalogo(null)} /></div>
-      <RodapeModal fechar={() => definirCatalogo(null)} />
+
     </Modal>}
   </section>
 }

@@ -138,13 +138,16 @@ export function Registros({ contexto: c, aba, filtro, mudarFiltro, atendimento }
     {mostraEtiquetas && <>
       {naFila && <div className="list-filters fila-acoes"><span>Vez atual: <strong>{filaDados?.vezAtual?.pessoa.nome || 'Aguardando chamada'}</strong></span>
         <button type="button" onClick={abrirPainel} className="btn">Abrir painel de chamada</button></div>}
-      {itens.length ? <Tabela colunas={naFila ? ['Ordem', 'Atendimento', 'Pessoa', 'Chegada', 'Situação'] : ['Etiqueta', 'Pessoa', 'Natureza', 'Situação', 'Prazo / data']}>
+      {itens.length ? <Tabela colunas={naFila ? ['Ordem', 'Atendimento', 'Pessoa', 'Chegada', 'Situação'] : ['Etiqueta', 'Pessoa', 'Situação', 'Prazo / data']}>
         {itens.map((t, i) => <tr key={t.id}>{naFila && <td>{filaDados?.posicoes[i]}{t.id === filaDados?.vezAtual?.id && ' · Vez atual'}</td>}
-          <td><button className="table-link" onClick={() => abrir({ tipo: 'etiqueta', id: t.id })}>{t.titulo}<small>Protocolo {t.protocolo}</small></button></td>
+          <td><button className="table-link" onClick={() => abrir({ tipo: 'etiqueta', id: t.id })}>{naturezas[t.tipo].nome}<small>Protocolo {t.protocolo}</small></button></td>
           <td>{t.pessoa.nome}</td>
-          {naFila ? <><td>{hora(t.atendimento?.entradaEm)}</td><td><Estado etiqueta={t} /></td></> :
-            <><td>{naturezas[t.tipo].nome}</td><td><Estado etiqueta={t} /></td><td>{dataTexto(compromisso(t) || t.solicitacao?.prazoEm) || '—'}
-              {compromisso(t) && ' · ' + hora(compromisso(t))}</td></>}
+          {naFila && <td>{hora(t.atendimento?.entradaEm)}</td>}
+          <td><div className="etiqueta-situacao"><Estado etiqueta={t} />
+            {t.tipo === 'ATENDIMENTO' && t.atendimento?.validadoEm && <span className="status-pill success">Validado</span>}
+          </div></td>
+          {!naFila && <td>{dataTexto(compromisso(t) || t.solicitacao?.prazoEm) || '—'}
+            {compromisso(t) && ' · ' + hora(compromisso(t))}</td>}
         </tr>)}</Tabela> : vazio(naFila && !selecaoEtiquetas ? 'Fila de hoje vazia.' : 'Nenhuma etiqueta nesta seleção.')}
     </>}
     {aba === 'lideres' && (lideres.itens.length ? <Tabela colunas={['Nome', 'Contatos', 'Pessoas vinculadas']}>{lideres.itens.map(l => <tr key={l.id}>

@@ -1,5 +1,12 @@
 import { gql } from '@apollo/client'
 
+export const CANAIS_ATENDIMENTO = gql`
+  query CanaisAtendimento { canaisAtendimento { id nome } }
+`
+export const CRIAR_CANAL_ATENDIMENTO = gql`
+  mutation CriarCanalAtendimento($nome: String!) { item: criarCanalAtendimento(nome: $nome) { id nome } }
+`
+
 export const PLANO = gql`
   fragment CamposPlano on Plano {
     id nome codigo ativo limiteUsuarios limitePessoas limiteAtendimentosMensais limiteArmazenamentoMB
@@ -8,7 +15,7 @@ export const PLANO = gql`
 `
 export const IDENTIDADE_GABINETE = gql`
   query IdentidadeGabinete {
-    meuGabinete { id nome slug status camposObrigatoriosPessoa plano { ...CamposPlano } }
+    meuGabinete { id nome slug status camposObrigatoriosPessoa exigeValidacaoAtendimento plano { ...CamposPlano } }
     minhaContaEquipe { id nome email papel ativo }
   }
   ${PLANO}
@@ -84,10 +91,10 @@ const CAMPOS_ETIQUETA = gql`
   fragment CamposEtiqueta on Etiqueta {
     id protocolo titulo descricao tipo criadoEm responsavelId criadoPorId etiquetaOrigemId
     pessoa { id nome }
-    atendimento { id status entradaEm expirado canal resultado }
+    atendimento { id status entradaEm expirado canal resultado validadoEm }
     solicitacao { id status prazoEm encaminhamento resposta resultadoFinal }
     agendamento { id status inicioEm fimEm local }
-    participacao { id status evento { id titulo inicioEm local status permiteMultiplasAtividades } }
+    participacao { id status evento { id titulo inicioEm fimEm local status permiteMultiplasAtividades } }
   }
 `
 export const ETIQUETAS = gql`
@@ -100,8 +107,10 @@ export const ETIQUETA = gql`
   query EtiquetaDoGabinete($id: ID!) {
     etiqueta(id: $id) {
       ...CamposEtiqueta
+      atendimento { validadoPorNome }
       participacao { id evento { atividades { id nome } } atividades { atividade { id nome } situacao } }
-      historicos { id criadoEm movimentacao observacao statusNovo }
+      responsavel { id nome }
+      historicos { id criadoEm movimentacao observacao statusNovo autor origem }
       minhaAnotacaoPrivada { texto }
     }
   }
@@ -142,7 +151,7 @@ export const PAINEL = gql`
   query PainelDoGabinete($filtro: FiltroEtiqueta!, $dia: String!) {
     prioridades: etiquetas(filtro: $filtro, limit: 3) { ...CamposEtiqueta }
     agenda: etiquetas(filtro: ABERTAS, diaAgenda: $dia, limit: 20) { ...CamposEtiqueta }
-    movimentacoesRecentes { id etiquetaId titulo tipo autor statusNovo movimentacao criadoEm }
+    movimentacoesRecentes { id etiquetaId protocolo tipo autor statusNovo movimentacao criadoEm }
     aniversariantesHoje(limit: 100) { id nome telefone telefoneSecundario }
   }
   ${CAMPOS_ETIQUETA}
@@ -183,10 +192,22 @@ export const ALTERAR_STATUS = gql`mutation AtualizarStatusEtiqueta($id: ID!, $st
 export const REAGENDAR = gql`mutation Reagendar($id: ID!, $inicio: DateTime!, $fim: DateTime, $local: String) {
   item: definirDataAgendamento(etiquetaId: $id, inicioEm: $inicio, fimEm: $fim, local: $local) { id }
 }`
-export const ATRIBUIR = gql`mutation AtribuirAcompanhamento($id: ID!, $responsavel: ID!) { item: atribuirEtiqueta(etiquetaId: $id, responsavelId: $responsavel) { id } }`
+export const ATRIBUIR = gql`mutation AtribuirAcompanhamento($id: ID!, $responsavel: ID!) {
+  item: atribuirEtiqueta(etiquetaId: $id, responsavelId: $responsavel) { id responsavelId responsavel { id nome } }
+}`
 export const ATUALIZAR_SOLICITACAO = gql`mutation EditarSolicitacao($id: ID!, $input: AtualizarSolicitacaoInput!) {
   item: atualizarDadosSolicitacao(etiquetaId: $id, input: $input) { id }
 }`
+export const DEFINIR_VALIDACAO_ATENDIMENTO = gql`
+  mutation DefinirValidacaoAtendimento($exigir: Boolean!) {
+    item: definirExigenciaValidacaoAtendimento(exigir: $exigir) { id exigeValidacaoAtendimento }
+  }
+`
+export const VALIDAR_ATENDIMENTO = gql`
+  mutation ValidarAtendimento($id: ID!) {
+    item: validarAtendimento(etiquetaId: $id) { id atendimento { id validadoEm validadoPorNome } }
+  }
+`
 export const RESULTADO_ATENDIMENTO = gql`mutation ResultadoAtendimento($id: ID!, $resultado: String!) {
   item: registrarResultadoAtendimento(etiquetaId: $id, resultado: $resultado) { id }
 }`

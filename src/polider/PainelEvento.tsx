@@ -174,15 +174,15 @@ function CapacidadesEvento({ eventoId, atividades, contexto, fechar }: {
     })
     if (!alteracoes.length || await acao.executar(CAPACIDADES_EVENTO, { eventoId, atividades: alteracoes }, 'Capacidades atualizadas.')) fechar()
   }
-  return <Modal titulo="Capacidade por atividade" legenda="EVENTOS" fechar={fechar}>
-    <form onSubmit={enviar}>
+  return <Modal titulo="Capacidade por atividade" legenda="EVENTOS" fechar={fechar} rodape={<RodapeModal formulario="form-modal-capacidades" fechar={fechar} salvar="Salvar capacidades" salvando={acao.salvando} />}>
+    <form id="form-modal-capacidades" onSubmit={enviar}>
       <div className="modal-body">
         <p className="form-intro">Deixe em branco as atividades sem capacidade definida.</p>
         <div className="fields">{atividades.map(item => <Campo key={item.id} name={'cap-' + item.id} rotulo={item.nome}
           type="number" min={1} max={2147483647} step={1} defaultValue={item.capacidade ?? ''} placeholder="Sem capacidade definida" />)}</div>
       </div>
       {acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-      <RodapeModal fechar={fechar} salvar="Salvar capacidades" salvando={acao.salvando} />
+
     </form>
   </Modal>
 }

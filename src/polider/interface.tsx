@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { RotuloCampo } from '../componentes/RotuloCampo'
 import { encerrado, iniciais, rotulo, statusEtiqueta, vencido } from './dados'
-import type { Etiqueta } from './dados'
+import type { Etiqueta, Identidade } from './dados'
 import estilos from './sistema.css?inline'
 import cantos from './cantos.css?inline'
 import ajustes from './react.css?inline'
@@ -39,12 +40,19 @@ export function Selecao({ rotulo, name, initial, required, classe, children, onC
   return <label className={'field ' + (classe ?? '')}><RotuloCampo texto={rotulo} obrigatorio={required} />
     <select name={name} defaultValue={initial} required={required} onChange={e => onChange?.(e.target.value)}>{children}</select></label>
 }
-export function RodapeModal({ fechar, salvar, salvando }: { fechar: () => void; salvar?: string; salvando?: boolean }) {
+export function RodapeModal({ fechar, salvar, salvando, formulario }: {
+  fechar: () => void; salvar?: string; salvando?: boolean; formulario?: string
+}) {
   return <div className="modal-footer"><button type="button" className="btn" onClick={fechar}>{salvar ? 'Cancelar' : 'Fechar'}</button>
-    {salvar && <button type="submit" className="btn primary" disabled={salvando}>{salvando ? 'Salvando…' : salvar}</button>}</div>
+    {salvar && <button type="submit" form={formulario} className="btn primary" disabled={salvando}>{salvando ? 'Salvando…' : salvar}</button>}</div>
 }
-export function Modal({ titulo, legenda, classe, fechar, children }: {
-  titulo: string; legenda?: string; classe?: string; fechar: () => void; children: ReactNode
+export function LinkPerfilPessoa({ pessoa, fechar }: { pessoa: Identidade; fechar: () => void }) {
+  return <Link className="link-perfil-pessoa" to={`/sistema/?aba=pessoas&pessoa=${encodeURIComponent(pessoa.id)}`} onClick={evento => {
+    if (!evento.defaultPrevented && evento.button === 0 && !evento.ctrlKey && !evento.metaKey && !evento.shiftKey && !evento.altKey) fechar()
+  }}>{pessoa.nome}</Link>
+}
+export function Modal({ titulo, legenda, classe, fechar, children, rodape, pessoa }: {
+  titulo: string; legenda?: string; classe?: string; fechar: () => void; children: ReactNode; rodape?: ReactNode; pessoa?: Identidade | null
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const iniciouNoFundo = useRef(false)
@@ -59,7 +67,7 @@ export function Modal({ titulo, legenda, classe, fechar, children }: {
     const { left, top, right, bottom } = dialog.getBoundingClientRect()
     return x < left || x >= right || y < top || y >= bottom
   }
-  return <dialog ref={ref} className={classe} aria-labelledby={id}
+  return <dialog ref={ref} className={classe ? `modal-padrao ${classe}` : 'modal-padrao'} aria-labelledby={id}
     onCancel={e => { e.preventDefault(); fechar() }}
     onPointerDown={e => {
       iniciouNoFundo.current = e.isPrimary && e.button === 0 &&
@@ -72,10 +80,12 @@ export function Modal({ titulo, legenda, classe, fechar, children }: {
       if (deveFechar) fechar()
     }}>
     <div className="modal-scroll">
-      <div className="modal-top"><div><span className="overline">{legenda || 'CADASTRO'}</span><h2 id={id}>{titulo}</h2></div>
+      <div className="modal-top"><div><span className="overline">{legenda || 'CADASTRO'}</span><h2 id={id}>{titulo}</h2>
+        {pessoa && <div className="modal-link-pessoa"><LinkPerfilPessoa pessoa={pessoa} fechar={fechar} /></div>}</div>
         <button type="button" className="icon-btn" aria-label="Fechar janela" onClick={fechar}><Icone nome="x" /></button></div>
       {children}
     </div>
+    {rodape}
   </dialog>
 }
 

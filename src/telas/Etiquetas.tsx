@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import { Formulario, Lista } from '../componentes/Fluxo'
 import type { Perfil } from '../hooks/useSessao'
+import { useCanaisAtendimento } from '../hooks/useGabinete'
 import { useEtiquetas, useCriarEtiquetaAtendimento, useCriarEtiquetaSolicitacao, useCriarEtiquetaAgendamento, useCriarEtiquetaParticipacao, useAlterarStatusEtiqueta, useAtribuirEtiqueta, useDefinirDataAgendamento, useAtualizarDadosSolicitacao, useRegistrarResultadoAtendimento, useRegistrarObservacaoEtiqueta } from '../hooks/useEtiquetas'
 
 export function Etiquetas({ papel }: { papel: Perfil }) {
@@ -8,6 +9,7 @@ export function Etiquetas({ papel }: { papel: Perfil }) {
   const [offset, definirOffset] = useState(0)
   const { data, loading, error, refetch } = useEtiquetas(offset)
   const itens = data?.etiquetas ?? []
+  const canais = useCanaisAtendimento()
   const [criarEtiquetaAtendimento] = useCriarEtiquetaAtendimento()
   const [criarEtiquetaSolicitacao] = useCriarEtiquetaSolicitacao()
   const [criarEtiquetaAgendamento] = useCriarEtiquetaAgendamento()
@@ -30,7 +32,7 @@ export function Etiquetas({ papel }: { papel: Perfil }) {
         { nome: 'pessoaId', rotulo: 'ID da pessoa' },
         { nome: 'titulo', rotulo: 'Título' },
         { nome: 'descricao', rotulo: 'Descrição', opcional: true },
-        { nome: 'canal', rotulo: 'Canal', opcional: true },
+        { nome: 'canal', rotulo: 'Canal', opcional: true, opcoes: canais.data?.canaisAtendimento.map(item => item.nome) ?? [] },
       ]} salvar={async v => {
         await criarEtiquetaAtendimento({ variables: { input: { dados: { pessoaId: v.pessoaId, titulo: v.titulo, ...(v.descricao ? { descricao: v.descricao } : {}) }, ...(v.canal ? { canal: v.canal } : {}) } } })
         await refetch()

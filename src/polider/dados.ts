@@ -29,16 +29,24 @@ export type IndicadoresEvento = {
   ranking: { atividade: Identidade; inscricoes: number; feitos: number }[]
 }
 export type SituacaoAtividade = 'FEITO' | 'NAO_PARTICIPOU'
-export type Historico = { id: string; criadoEm: string; movimentacao: string; observacao: string | null; statusNovo: string | null }
+export type Historico = {
+  id: string; criadoEm: string; movimentacao: string; observacao: string | null; statusNovo: string | null
+  autor: string | null; origem: 'EQUIPE' | 'PESSOA' | 'SISTEMA'
+}
 export type Etiqueta = {
   id: string; protocolo: string; titulo: string; descricao: string | null; tipo: Natureza; criadoEm: string
   pessoa: Identidade; responsavelId: string | null; criadoPorId: string | null; etiquetaOrigemId: string | null
-  atendimento: { status: string; entradaEm: string; expirado: boolean; canal: string | null; resultado: string | null } | null
+  atendimento: { status: string; entradaEm: string; expirado: boolean; canal: string | null; resultado: string | null; validadoEm: string | null } | null
   solicitacao: { status: string; prazoEm: string | null; encaminhamento: string | null; resposta: string | null; resultadoFinal: string | null } | null
   agendamento: { status: string; inicioEm: string | null; fimEm: string | null; local: string | null } | null
   participacao: { status: string; evento: Evento; atividades: { atividade: Identidade; situacao: SituacaoAtividade | null }[] } | null
 }
-export type EtiquetaDetalhada = Etiqueta & { historicos: Historico[]; minhaAnotacaoPrivada: { texto: string } | null }
+export type EtiquetaDetalhada = Etiqueta & {
+  responsavel: Identidade | null
+  atendimento: (NonNullable<Etiqueta['atendimento']> & { validadoPorNome: string | null }) | null
+  historicos: Historico[]
+  minhaAnotacaoPrivada: { texto: string } | null
+}
 export type Plano = Identidade & {
   codigo: string; ativo: boolean; limiteUsuarios: number; limitePessoas: number | null
   limiteAtendimentosMensais: number | null; limiteArmazenamentoMB: number
@@ -49,6 +57,7 @@ export type Gabinete = Identidade & {
   slug: string; status: string; plano: Plano; emailContato: string | null; telefoneContato: string | null
   licenca: { status: string; expiraEm: string | null } | null
   camposObrigatoriosPessoa?: CampoObrigatorioPessoa[]
+  exigeValidacaoAtendimento: boolean
 }
 
 const rotulos: Record<string, string> = {
@@ -56,7 +65,7 @@ const rotulos: Record<string, string> = {
   RECEBIDA: 'Recebida', EM_ANALISE: 'Em análise', AGUARDANDO_RESPOSTA: 'Aguardando resposta',
   SOLUCIONADA: 'Solucionada', SEM_SOLUCAO: 'Sem solução', SOLICITADO: 'Solicitado', AGENDADO: 'Agendado',
   CONFIRMADO: 'Confirmado', REALIZADO: 'Realizado', NAO_COMPARECEU: 'Não compareceu',
-  INSCRITO: 'Inscrito', CONVIDADO: 'Convidado', PRESENTE: 'Presente', AUSENTE: 'Ausente', RECUSADO: 'Recusado',
+  INSCRITO: 'Inscrito', CONVIDADO: 'Convidado', PRESENTE: 'Presente', AUSENTE: 'Ausente', RECUSADO: 'Desistiu',
   CANCELADO: 'Cancelado', CANCELADA: 'Cancelada', PLANEJADO: 'Planejado',
   FEITO: 'Feito', NAO_PARTICIPOU: 'Não participou', ATIVO: 'Ativo', EM_IMPLANTACAO: 'Em implantação',
   SUSPENSO: 'Suspenso', ENCERRADO: 'Encerrado', ATIVA: 'Ativa', EM_TESTE: 'Em teste',
