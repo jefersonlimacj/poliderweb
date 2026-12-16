@@ -6,7 +6,8 @@ import { mensagemErroLogin, useEntrar } from '../hooks/useSessao'
 import type { Sessao } from '../hooks/useSessao'
 import { useIdentidadeGabinete } from '../hooks/useGabinete'
 import { Campo, EstadoConsulta, EstilosSistema, Logo } from './interface'
-import { Gabinete, PainelFila } from './Gabinete'
+import { Gabinete } from './Gabinete'
+import { caminhoPainelFila } from './navegacao'
 import { Plataforma } from './Plataforma'
 
 function Entrada({ tipo, destino, gravar, aviso }: {
@@ -56,7 +57,7 @@ function AreaGabinete({ fila = false, sair }: { fila?: boolean; sair: () => void
   if (!membro || !gabinete || consulta.error) return <div className="login-page gabinete-login"><main className="login-card"><Logo />
     <EstadoConsulta loading={consulta.loading} error={consulta.error} repetir={() => void consulta.refetch()} />
     <button className="btn" onClick={sair}>Voltar ao acesso</button></main></div>
-  if (fila) return gabinete.plano.limiteAtendimentosMensais !== 0 ? <PainelFila gabinete={gabinete} /> :
+  if (fila) return gabinete.plano.limiteAtendimentosMensais !== 0 ? <Navigate to={caminhoPainelFila(gabinete.slug)} replace /> :
     <Navigate to="/sistema/" replace />
   return <Gabinete key={gabinete.id + ':' + membro.id} membro={membro} gabinete={gabinete} sair={sair} />
 }

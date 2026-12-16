@@ -506,6 +506,8 @@ body.dark .sidebar .logo-link { background: transparent; }
 }
 .queue-label { color: var(--brand-lime); }
 .queue-main p, .queue-footer { color: var(--brand-light); }
+.queue-main .queue-protocolo { margin-bottom: 12px; font-size: clamp(.875rem, 1.5vw, 1.125rem); }
+.queue-som { display: grid; gap: 4px; color: var(--brand-light); }
 .queue-screen .btn:focus-visible { outline: 2px solid var(--brand-light); outline-offset: 4px; }
 
 .etiquetas-filtros {

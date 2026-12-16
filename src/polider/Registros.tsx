@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useApolloClient } from '@apollo/client/react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAcaoApi, useFila, useFlags, usePagina, tamanhoPagina } from '../hooks/useGabinete'
 import { ALTERAR_MEMBRO, EQUIPE, ETIQUETAS, EVENTOS, LIDERANCAS, PESSOAS } from '../hooks/operacoesGabinete'
-import { chaveSessao, lerSessao } from '../services/apollo'
 import type { ContextoCadastro } from './Cadastros'
-import type { Aba, Filtro } from './navegacao'
+import { caminhoPainelFila, type Aba, type Filtro } from './navegacao'
 import { Contatos } from './Contatos'
 import { FlagsPessoa, FlagsPessoaNaLinha } from './FlagsPessoa'
 import { FiltrosEtiquetas, type FiltrosDeEtiquetas } from './FiltrosEtiquetas'
@@ -28,7 +27,6 @@ export function Registros({ contexto: c, aba, filtro, mudarFiltro, atendimento }
   const [flag, definirFlag] = useState('')
   const [pagina, definirPagina] = useState(0)
   const [filtrosDetalhados, definirFiltrosDetalhados] = useState<FiltrosDeEtiquetas>({})
-  const navegar = useNavigate()
   const apollo = useApolloClient()
   const { abrir } = c
   useEffect(() => {
@@ -75,25 +73,6 @@ export function Registros({ contexto: c, aba, filtro, mudarFiltro, atendimento }
   const atalhos = mostraEtiquetas && filtros.map(f => <button type="button" key={f}
     className={'filter-chip' + (filtro === f ? ' active' : '')} aria-pressed={filtro === f}
     onClick={() => { definirPagina(0); mudarFiltro(f) }}>{aba === 'agenda' && f === 'all' ? 'Todos' : opcoesFiltro[f]}</button>)
-  function abrirPainel() {
-    const destino = '/sistema/painel-fila'
-    const sessao = lerSessao()
-    if (sessao?.tipo === 'equipe') {
-      const aba = window.open('', '_blank')
-      if (aba) {
-        try {
-          // A aba vazia tem a mesma origem. Grave a sessão antes de carregar o painel.
-          aba.sessionStorage.setItem(chaveSessao, JSON.stringify(sessao))
-          aba.opener = null
-          aba.location.replace(new URL(destino, window.location.origin).href)
-          return
-        } catch {
-          aba.close()
-        }
-      }
-    }
-    navegar(destino)
-  }
   return <section className={'panel list-view' + (aba === 'pessoas' ? ' pessoas-painel' : aba === 'etiquetas' ? ' etiquetas-painel' : '')}>
     <div className="panel-heading"><div><h2>{titulos[aba]}</h2></div>
       {aba === 'pessoas' && <SeletorPessoa valor={pessoaSelecionada} opcaoVazia="Todas as pessoas"
@@ -137,7 +116,7 @@ export function Registros({ contexto: c, aba, filtro, mudarFiltro, atendimento }
     </Tabela> : vazio('Nenhuma pessoa encontrada.'))}
     {mostraEtiquetas && <>
       {naFila && <div className="list-filters fila-acoes"><span>Vez atual: <strong>{filaDados?.vezAtual?.pessoa.nome || 'Aguardando chamada'}</strong></span>
-        <button type="button" onClick={abrirPainel} className="btn">Abrir painel de chamada</button></div>}
+        <Link to={caminhoPainelFila(c.gabinete.slug)} target="_blank" rel="noopener noreferrer" className="btn">Abrir painel de chamada</Link></div>}
       {itens.length ? <Tabela colunas={naFila ? ['Ordem', 'Atendimento', 'Pessoa', 'Chegada', 'Situação'] : ['Etiqueta', 'Pessoa', 'Situação', 'Prazo / data']}>
         {itens.map((t, i) => <tr key={t.id}>{naFila && <td>{filaDados?.posicoes[i]}{t.id === filaDados?.vezAtual?.id && ' · Vez atual'}</td>}
           <td><button className="table-link" onClick={() => abrir({ tipo: 'etiqueta', id: t.id })}>{naturezas[t.tipo].nome}<small>Protocolo {t.protocolo}</small></button></td>

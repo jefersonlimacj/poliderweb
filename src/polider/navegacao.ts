@@ -1,4 +1,5 @@
 export type Filtro = 'all' | 'pending' | 'late' | 'done' | 'today' | 'upcoming' | 'queue'
+export const caminhoPainelFila = (slug: string) => '/painel/' + encodeURIComponent(slug)
 export type Aba = 'dashboard' | 'pessoas' | 'etiquetas' | 'marcacoes' | 'agenda' | 'lideres' | 'eventos' | 'equipe'
 export const abas: Record<Aba, { nome: string; icone: string; descricao: string }> = {
   dashboard: { nome: 'Visão geral', icone: 'grid', descricao: 'Acompanhe as prioridades do gabinete.' },

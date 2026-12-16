@@ -9,6 +9,7 @@ import {
 import { Vitrine } from "./polider/Vitrine";
 
 const Sistema = lazy(() => import("./polider/Sistema"));
+const PainelPublicoFila = lazy(() => import("./polider/PainelPublicoFila"));
 
 function AcessoAnterior() {
   const [params] = useSearchParams();
@@ -38,6 +39,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PaginaInicial />} />
           <Route path="/sistema/*" element={<Sistema />} />
+          <Route path="/painel/:slug" element={<PainelPublicoFila />} />
           <Route path="/operacao/*" element={<AcessoAnterior />} />
           <Route
             path="/plataforma"

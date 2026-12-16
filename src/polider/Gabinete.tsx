@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useChamada, useTotaisAtalhos } from "../hooks/useGabinete";
+import { useTotaisAtalhos } from "../hooks/useGabinete";
 import { Dashboard } from "./Dashboard";
 import { abas } from "./navegacao";
 import type { Aba, Filtro } from "./navegacao";
@@ -10,7 +10,7 @@ import { ConfiguracoesConta } from "./ConfiguracoesConta";
 import type { ContextoCadastro, Janela } from "./Cadastros";
 import { dataTexto, dia, iniciais, papeis, tipos } from "./dados";
 import type { Gabinete as Espaco, Membro } from "./dados";
-import { Avatar, EstadoConsulta, Icone, Logo } from "./interface";
+import { Avatar, Icone, Logo } from "./interface";
 import { Registros } from "./Registros";
 import { PainelMarcacoes } from "./Marcacoes";
 import { PainelEvento } from "./PainelEvento";
@@ -521,73 +521,5 @@ export function Gabinete({
         {toast}
       </div>
     </>
-  );
-}
-
-export function PainelFila({ gabinete }: { gabinete: Espaco }) {
-  const consulta = useChamada();
-  const [telaCheia, definirTelaCheia] = useState(false);
-  const [falha, definirFalha] = useState(false);
-  const fila = consulta.data?.filaAtendimentoHoje;
-  const vez = fila?.vezAtual?.pessoa.nome;
-  useEffect(() => {
-    const atualizar = () =>
-      definirTelaCheia(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", atualizar);
-    return () => document.removeEventListener("fullscreenchange", atualizar);
-  }, []);
-  return (
-    <div className="queue-screen">
-      <header className="queue-header">
-        <Logo />
-        <strong>{gabinete.nome}</strong>
-        <button
-          className="btn"
-          onClick={async () => {
-            try {
-              if (document.fullscreenElement) await document.exitFullscreen();
-              else await document.documentElement.requestFullscreen();
-            } catch {
-              definirFalha(true);
-            }
-          }}
-        >
-          {falha
-            ? "Tela cheia indisponível"
-            : telaCheia
-              ? "Sair da tela cheia"
-              : "Tela cheia"}
-        </button>
-      </header>
-      <main className="queue-main" aria-live="polite" aria-atomic="true">
-        <div className="queue-label">
-          {vez ? "Vez atual" : "Fila de atendimento"}
-        </div>
-        <h1>
-          {consulta.error
-            ? "Fila indisponível"
-            : vez ||
-              (consulta.loading && !fila
-                ? "Carregando…"
-                : "Aguardando chamada")}
-        </h1>
-        {consulta.error ? (
-          <EstadoConsulta
-            error={consulta.error}
-            repetir={() => void consulta.refetch()}
-          />
-        ) : (
-          <p>
-            {vez
-              ? "Por favor, dirija-se ao atendimento."
-              : fila && "Nenhum atendimento pendente no momento."}
-          </p>
-        )}
-      </main>
-      <footer className="queue-footer">
-        <span>Painel de atendimento</span>
-        <span>{dataTexto(fila?.dia ?? dia(), { dateStyle: "full" })}</span>
-      </footer>
-    </div>
   );
 }

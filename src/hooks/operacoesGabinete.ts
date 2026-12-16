@@ -136,7 +136,7 @@ export const FILA = gql`
   ${CAMPOS_ETIQUETA}
 `
 export const CHAMADA = gql`
-  query ChamadaDoGabinete { filaAtendimentoHoje(limit: 1) { dia vezAtual { id pessoa { id nome } } } }
+  query PainelPublicoFila($slug: String!) { painelPublicoFila(slug: $slug) { gabinete dia protocoloAtual nomeAtual } }
 `
 export const INDICADORES = gql`
   query IndicadoresDoGabinete($periodo: PeriodoPainel!) {

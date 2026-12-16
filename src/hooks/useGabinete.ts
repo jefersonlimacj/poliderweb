@@ -57,9 +57,10 @@ export function useFila(pagina: number, habilitado = true, filtros?: Record<stri
   return useQuery<{ filaAtendimentoHoje: Fila }>(FILA, habilitado ? { ...opcoesConsulta,
     variables: { limit: tamanhoPagina, offset: pagina * tamanhoPagina, filtros }, pollInterval: 5000 } : skipToken)
 }
-export function useChamada() {
-  return useQuery<{ filaAtendimentoHoje: Pick<Fila, 'dia' | 'vezAtual'> }>(CHAMADA, {
-    ...opcoesConsulta, pollInterval: 3000, skipPollAttempt: () => document.hidden,
+export function useChamada(slug: string) {
+  return useQuery<{ painelPublicoFila: { gabinete: string; dia: string; protocoloAtual: string | null; nomeAtual: string | null } | null }>(CHAMADA, {
+    ...opcoesConsulta, variables: { slug }, context: { semSessao: true },
+    pollInterval: 3000, skipPollAttempt: () => document.hidden,
   })
 }
 export function usePagina<T>(consulta: DocumentNode, pagina: number, filtros: Record<string, unknown> = {}, habilitado = true) {
