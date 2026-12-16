@@ -1,5 +1,13 @@
 import { gql } from '@apollo/client'
 
+export const DEFINIR_PAINEL_FILA = gql`
+  mutation DefinirPainelFila($bip: Boolean!, $voz: Boolean!, $frase: String, $ativo: Boolean!, $video: String) {
+    item: definirPainelFila(bipFila: $bip, vozFila: $voz, fraseFila: $frase, videoFilaAtivo: $ativo, videoFilaId: $video) {
+      id bipFila vozFila fraseFila videoFilaAtivo videoFilaId
+    }
+  }
+`
+
 export const CANAIS_ATENDIMENTO = gql`
   query CanaisAtendimento { canaisAtendimento { id nome } }
 `
@@ -16,7 +24,7 @@ export const PLANO = gql`
 export const IDENTIDADE_GABINETE = gql`
   query IdentidadeGabinete {
     meuGabinete {
-      id nome slug status camposObrigatoriosPessoa exigeValidacaoAtendimento logoUrl mensagemAniversario
+      id nome slug status camposObrigatoriosPessoa exigeValidacaoAtendimento logoUrl mensagemAniversario bipFila vozFila fraseFila videoFilaAtivo videoFilaId
       licenca { id status expiraEm }
       plano { ...CamposPlano }
     }
@@ -136,7 +144,7 @@ export const FILA = gql`
   ${CAMPOS_ETIQUETA}
 `
 export const CHAMADA = gql`
-  query PainelPublicoFila($slug: String!) { painelPublicoFila(slug: $slug) { gabinete dia protocoloAtual nomeAtual } }
+  query PainelPublicoFila($slug: String!) { painelPublicoFila(slug: $slug) { gabinete dia protocoloAtual nomeAtual bipFila vozFila fraseFila videoFilaAtivo videoFilaId } }
 `
 export const INDICADORES = gql`
   query IndicadoresDoGabinete($periodo: PeriodoPainel!) {

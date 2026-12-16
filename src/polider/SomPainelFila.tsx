@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fraseFilaPadrao } from './dados'
 
 function tocarChamada(contexto: AudioContext) {
   const inicio = contexto.currentTime
@@ -16,7 +17,7 @@ function tocarChamada(contexto: AudioContext) {
   tom.onended = () => { tom.disconnect(); volume.disconnect() }
 }
 
-export function SomPainelFila({ protocolo, nome }: { protocolo?: string | null; nome?: string | null }) {
+export function SomPainelFila({ protocolo, nome, bip, vozAtiva, frase }: { bip: boolean; vozAtiva: boolean; frase?: string | null; protocolo?: string | null; nome?: string | null }) {
   const [ativo, definirAtivo] = useState(false)
   const [aviso, definirAviso] = useState('')
   const audio = useRef<AudioContext | null>(null)
@@ -32,19 +33,24 @@ export function SomPainelFila({ protocolo, nome }: { protocolo?: string | null; 
   }, [])
 
   useEffect(() => {
+    if (!vozAtiva || !protocolo) {
+      window.clearTimeout(anuncio.current)
+      if (fala.current) window.speechSynthesis.cancel()
+      if (!protocolo) ultimoProtocolo.current = null
+    }
     if (!ativo || !protocolo || protocolo === ultimoProtocolo.current || !audio.current) return
     ultimoProtocolo.current = protocolo
     window.clearTimeout(anuncio.current)
     if (fala.current) window.speechSynthesis.cancel()
-    tocarChamada(audio.current)
+    if (bip) tocarChamada(audio.current)
+    if (!vozAtiva) return
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       definirAviso('Este navegador não oferece anúncio por voz.')
       return
     }
     anuncio.current = window.setTimeout(() => {
       const chamada = new SpeechSynthesisUtterance(
-        nome?.trim() ? `${nome.trim()}, por favor, dirija-se ao atendimento.`
-          : `Protocolo ${protocolo}, por favor, dirija-se ao atendimento.`,
+        (frase || fraseFilaPadrao).replaceAll('{nome}', () => nome?.trim() || 'Protocolo ' + protocolo),
       )
       chamada.lang = 'pt-BR'
       chamada.rate = 0.9
@@ -58,8 +64,8 @@ export function SomPainelFila({ protocolo, nome }: { protocolo?: string | null; 
       }
       fala.current = chamada
       window.speechSynthesis.speak(chamada)
-    }, 480)
-  }, [ativo, protocolo, nome])
+    }, bip ? 480 : 0)
+  }, [ativo, protocolo, nome, bip, vozAtiva, frase])
 
   async function alternarSom() {
     if (ativo) {
@@ -90,6 +96,7 @@ export function SomPainelFila({ protocolo, nome }: { protocolo?: string | null; 
     }
   }
 
+  if (!bip && !vozAtiva) return null
   return <div className="queue-som">
     <button type="button" className="btn" onClick={() => void alternarSom()}>{ativo ? 'Desativar som' : 'Ativar som'}</button>
     {aviso && <small role="status">{aviso}</small>}

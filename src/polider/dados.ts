@@ -55,7 +55,12 @@ export type Plano = Identidade & {
   permiteAgenda: boolean; permiteEventos: boolean; permiteLiderancas: boolean; exigeLideranca: boolean
   permiteUploads: boolean; permiteRelatorios: boolean; permiteMarcacoes: boolean
 }
-export type Gabinete = Identidade & {
+export const fraseFilaPadrao = '{nome}, por favor, dirija-se ao atendimento.'
+export type ConfigFila = {
+  bipFila: boolean; vozFila: boolean; fraseFila: string | null
+  videoFilaAtivo: boolean; videoFilaId: string | null
+}
+export type Gabinete = Identidade & ConfigFila & {
   mensagemAniversario?: string | null
   logoUrl?: string | null
   slug: string; status: string; plano: Plano; emailContato: string | null; telefoneContato: string | null
