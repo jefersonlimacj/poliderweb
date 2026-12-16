@@ -260,9 +260,10 @@ dialog.person-modal {
   max-height: calc(100dvh - 32px);
 }
 .person-modal .form-intro { font-size: .8125rem; }
-.person-modal .person-fields .field { font-size: .8125rem; }
-.person-modal .person-fields .field :is(input, select),
+.person-modal :is(.person-fields, .cadastro-pessoa-linhas) .field { font-size: .8125rem; }
+.person-modal :is(.person-fields, .cadastro-pessoa-linhas) .field :is(input, select),
 .person-modal .seletor-botao { height: 34px; font-size: .8125rem; }
+.person-modal :is(.person-fields, .cadastro-pessoa-linhas) .field :is(input, select) { padding-block: 0; }
 .person-date { display: block; position: relative; min-width: 0; }
 .person-date-placeholder {
   position: absolute;
@@ -293,7 +294,6 @@ dialog.person-modal {
 }
 .seletor-botao span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seletor-botao svg { width: 12px; height: 12px; flex-shrink: 0; transform: rotate(90deg); }
-.person-leadership .inline-create { margin-top: 5px; }
 .seletor-menu {
   position: absolute;
   z-index: 3;
@@ -330,6 +330,10 @@ dialog.person-modal {
 .seletor-menu .paginacao { margin: 3px 0 0; padding: 0; justify-content: space-between; gap: 4px; }
 .seletor-menu .paginacao .btn { padding: 6px 8px; font-size: .75rem; }
 .seletor-menu .empty { padding: 10px; }
+.seletor-menu-com-rodape .seletor-opcoes { max-height: min(192px, 32dvh); }
+.seletor-menu-com-rodape .seletor-opcoes button { min-height: 32px; padding-block: 6px; }
+.seletor-rodape { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.seletor-rodape .inline-create { margin: 0; padding: 2px 4px; }
 .seletor-vazio { margin: 8px 4px; color: var(--muted); }
 .person-field-error { margin: 4px 0 0; color: #bc4646; font-size: .8125rem; }
 
@@ -338,10 +342,12 @@ dialog.person-modal {
   .person-modal .modal-footer .btn { min-height: 44px; }
   .person-modal .modal-footer .btn:first-child { flex: 0 0 auto; }
   .person-modal .modal-footer .btn.primary { flex: 1; white-space: nowrap; }
-  .person-modal .person-fields .field :is(input, select),
+  .person-modal :is(.person-fields, .cadastro-pessoa-linhas) .field :is(input, select),
   .person-modal .seletor-botao { height: 44px; font-size: 1rem; }
   .seletor-botao { min-height: 44px; }
   .seletor-opcoes button { min-height: 44px; align-items: center; }
+  .seletor-menu-com-rodape .seletor-opcoes { max-height: min(264px, 35dvh); }
+  .seletor-menu-com-rodape .seletor-opcoes button { min-height: 44px; }
   .seletor-menu { position: relative; inset: auto; }
 }
 @media (max-width: 520px) {

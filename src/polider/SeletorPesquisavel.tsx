@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { DocumentNode } from 'graphql'
 import { RotuloCampo } from '../componentes/RotuloCampo'
 import { usePagina } from '../hooks/useGabinete'
@@ -12,6 +13,7 @@ export type OpcoesSeletor = {
   erro?: boolean
   opcaoVazia?: string
   idBotao?: string
+  rodape?: ReactNode
 }
 
 type Props = OpcoesSeletor & {
@@ -25,7 +27,7 @@ type Props = OpcoesSeletor & {
 
 export function SeletorPesquisavel({
   consulta, filtros, rotulo, entidade, mensagemVazia, semSelecao,
-  valor, escolher, obrigatorio = false, erro = false, opcaoVazia, idBotao,
+  valor, escolher, obrigatorio = false, erro = false, opcaoVazia, idBotao, rodape,
 }: Props) {
   const [aberto, definirAberto] = useState(false)
   const [busca, definirBusca] = useState('')
@@ -74,7 +76,8 @@ export function SeletorPesquisavel({
       }}>
       <span id={id + '-valor'}>{valor?.nome ?? opcaoVazia ?? 'Selecione a ' + entidade}</span><Icone nome="chevron" />
     </button>
-    {aberto && <div className="seletor-menu" role="dialog" id={id + '-menu'} aria-label={'Selecionar ' + entidade}>
+    {aberto && <div className={rodape ? 'seletor-menu seletor-menu-com-rodape' : 'seletor-menu'}
+      role="dialog" id={id + '-menu'} aria-label={'Selecionar ' + entidade}>
       <input ref={pesquisa} type="search" aria-label={'Buscar ' + entidade} placeholder={'Buscar ' + entidade + '…'}
         value={busca} onChange={e => { definirBusca(e.target.value); definirPagina(0) }}
         onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />
@@ -86,6 +89,7 @@ export function SeletorPesquisavel({
           onClick={() => selecionar(item)}>{item.nome}{item.id === valor?.id && <Icone nome="check" />}</button></li>)}
       </ul>
       <Paginacao pagina={pagina} definir={definirPagina} temMais={resposta.temMais} loading={resposta.loading} />
+      {rodape && <div className="seletor-rodape">{rodape}</div>}
     </div>}
   </div>
 }

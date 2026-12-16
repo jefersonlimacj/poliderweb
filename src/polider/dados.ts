@@ -9,10 +9,12 @@ export const tipos = Object.keys(naturezas) as Natureza[]
 export const papeis = { LIDER: 'Líder', COORDENADOR: 'Coordenador', ASSESSOR: 'Assessor' }
 export type Papel = keyof typeof papeis
 export type Identidade = { id: string; nome: string }
-export type Membro = Identidade & { email: string; papel: Papel; ativo: boolean }
+export type Membro = Identidade & { email: string; papel: Papel; ativo: boolean; fotoUrl?: string | null }
 export type Lideranca = Identidade & { telefone: string | null; telefoneSecundario: string | null; email: string | null; bairro: string | null; totalPessoas: number }
 export type Flag = Identidade & { cor: string }
 export type Pessoa = Identidade & {
+  sexo?: keyof typeof sexosPessoa
+  fotoUrl?: string | null
   telefone: string | null; telefoneSecundario: string | null; email: string | null; dataNascimento: string | null
   municipio: string | null; bairro: string | null; cpf: string | null; rg: string | null; numeroSus: string | null
   cpfPendente?: boolean
@@ -54,6 +56,8 @@ export type Plano = Identidade & {
   permiteUploads: boolean; permiteRelatorios: boolean; permiteMarcacoes: boolean
 }
 export type Gabinete = Identidade & {
+  mensagemAniversario?: string | null
+  logoUrl?: string | null
   slug: string; status: string; plano: Plano; emailContato: string | null; telefoneContato: string | null
   licenca: { status: string; expiraEm: string | null } | null
   camposObrigatoriosPessoa?: CampoObrigatorioPessoa[]
@@ -111,6 +115,8 @@ export function vencido(t: Etiqueta) {
 }
 
 export const rotulosContato = { telefone: 'Contato 1', telefoneSecundario: 'Contato 2' } as const
+export const mensagemAniversarioPadrao = 'Olá, {nome}! Feliz aniversário!'
+export const sexosPessoa = { MASCULINO: 'Masculino', FEMININO: 'Feminino', NAO_INFORMADO: 'Não informado' } as const
 
 export const dadosPessoa = [
   ['nome', 'Nome completo', 'text', 'span-2', 150], ['dataNascimento', 'Data de nascimento', 'date', '', undefined],

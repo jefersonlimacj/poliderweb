@@ -8,7 +8,8 @@ import {
   ALTERAR_MEMBRO, EQUIPE, OPCOES_EVENTOS, SALVAR_ETIQUETA, SALVAR_EVENTO, SALVAR_FLAG,
   SALVAR_LIDERANCA, SALVAR_MEMBRO, SALVAR_PESSOA,
 } from '../hooks/operacoesGabinete'
-import { dadosPessoa, dataFormulario, dia, naturezas, papeis, paraApi, rotulo, rotulosContato } from './dados'
+import { dadosPessoa, dataFormulario, dia, naturezas, papeis, paraApi, rotulo, rotulosContato, sexosPessoa } from './dados'
+import { FotoCadastroPessoa } from './FotoCadastroPessoa'
 import type { Etiqueta, Evento, Flag, Gabinete, Identidade, Lideranca, Membro, Natureza, Papel, Pessoa } from './dados'
 import { CamposLocalidadePessoa } from './CamposLocalidadePessoa'
 import { CampoCanalAtendimento } from './CampoCanalAtendimento'
@@ -19,14 +20,14 @@ import { Campo, EstadoConsulta, Icone, Modal, RodapeModal, Selecao } from './int
 
 export type Janela =
   | { tipo: 'pessoa' | 'etiqueta' | 'acessoPessoa'; id: string }
-  | { tipo: 'cadastroPessoa'; id?: string; paraEtiqueta?: Extract<Janela, { tipo: 'cadastroEtiqueta' }>; lideranca?: Identidade; rascunho?: Record<string, string> }
+  | { tipo: 'cadastroPessoa'; id?: string; paraEtiqueta?: Extract<Janela, { tipo: 'cadastroEtiqueta' }>; lideranca?: Identidade; rascunho?: Record<string, string>; fotoRascunho?: string | null }
   | { tipo: 'cadastroEtiqueta'; pessoaId?: string; origem?: Etiqueta; natureza?: Natureza; evento?: Pick<Evento, 'id' | 'titulo'> }
-  | { tipo: 'cadastroMarcacao'; origem?: Etiqueta }
+  | { tipo: 'cadastroMarcacao'; origem?: Etiqueta; pessoaInicial?: Identidade }
   | { tipo: 'lideranca'; atual?: Lideranca; voltar?: Extract<Janela, { tipo: 'cadastroPessoa' }> }
   | { tipo: 'evento'; id?: string }
   | { tipo: 'flag'; atual?: Flag }
   | { tipo: 'membro'; atual?: Membro }
-  | { tipo: 'flags' | 'conta' | 'aniversarios' | 'camposPessoa' }
+  | { tipo: 'flags' | 'aniversarios' | 'camposPessoa' }
 export type ContextoCadastro = {
   abrir: (janela: Janela) => void; abrirEvento: (id: string) => void; fechar: () => void; aviso: (mensagem: string) => void
   membro: Membro; gabinete: Gabinete; podeGerir: boolean; naturezasDisponiveis: Natureza[]
@@ -53,6 +54,8 @@ function FormularioPessoa({ janela, contexto: c, atual }: {
   janela: Extract<Janela, { tipo: 'cadastroPessoa' }>; contexto: ContextoCadastro; atual?: Pessoa
 }) {
   const acao = useAcaoApi(c.aviso)
+  const [foto, definirFoto] = useState<string | null | undefined>(janela.fotoRascunho)
+  const [processandoFoto, definirProcessandoFoto] = useState(false)
   const [lideranca, definirLideranca] = useState<Identidade | null>(janela.lideranca ?? atual?.lideranca ?? null)
   const [erroLideranca, definirErroLideranca] = useState(false)
   const [nascimento, definirNascimento] = useState((janela.rascunho?.dataNascimento ?? atual?.dataNascimento)?.slice(0, 10) ?? '')
@@ -81,7 +84,10 @@ function FormularioPessoa({ janela, contexto: c, atual }: {
       return
     }
     const form = campos(e.currentTarget)
+    if (processandoFoto) return
     const input: Record<string, string | boolean | null> = Object.fromEntries(dadosPessoa.map(([nome]) => [nome, form[nome] || null]))
+    input.sexo = form.sexo || 'NAO_INFORMADO'
+    if (foto !== undefined) input.fotoBase64 = foto
     input.dataNascimento = paraApi(form.dataNascimento)
     if (plano.permiteLiderancas && (!atual || (lideranca?.id ?? null) !== atual.liderancaId)) input.liderancaId = lideranca?.id ?? null
     if (atual) input.ativo = Boolean(form.ativo)
@@ -92,23 +98,37 @@ function FormularioPessoa({ janela, contexto: c, atual }: {
     else c.fechar()
   }
   return <Modal titulo={atual ? 'Editar pessoa' : 'Nova pessoa'} pessoa={atual} classe="person-modal" fechar={c.fechar} rodape={<div className="modal-footer"><button type="button" className="btn" onClick={c.fechar}>Cancelar</button>
-        <button form="form-modal-pessoa" type="submit" className="btn primary" disabled={acao.salvando}><Icone nome="check" />
+        <button form="form-modal-pessoa" type="submit" className="btn primary" disabled={acao.salvando || processandoFoto}><Icone nome="check" />
           {acao.salvando ? 'Salvando…' : atual ? 'Salvar alterações' : 'Cadastrar pessoa'}</button></div>}>
     <form id="form-modal-pessoa" onSubmit={enviar}><div className="modal-body">
       <p className="form-intro">Organize as informações da pessoa em um só lugar. Preencha os campos marcados com *.</p>
       {atual?.cpfPendente && <p className="form-intro">CPF pendente. Confira o número no documento da pessoa e salve o cadastro.</p>}
-      <fieldset className="person-section"><legend><Icone nome="users" />Dados pessoais e contatos</legend><div className="person-fields">
-        {dadosPessoa.slice(0, 2).map(campo)}
-        {plano.permiteLiderancas && <div className="person-leadership"><SeletorLideranca
-          idBotao="cadastro-pessoa-lideranca"
-          valor={lideranca} escolher={item => { definirLideranca(item); definirErroLideranca(false) }}
-          obrigatorio={exigeLideranca} erro={erroLideranca} />
-          {erroLideranca && <p className="person-field-error" role="alert">Selecione uma liderança.</p>}
-          {c.podeGerir && <button type="button" className="inline-create" onClick={e =>
-            c.abrir({ tipo: 'lideranca', voltar: { ...janela, rascunho: e.currentTarget.form ? campos(e.currentTarget.form) : undefined } })}>+ Nova liderança</button>}</div>}
-        {dadosPessoa.slice(2, 5).map(campo)}
+      <fieldset className="person-section"><legend><Icone nome="users" />Dados pessoais e contatos</legend>
+        <div className="cadastro-pessoa-identidade">
+          <FotoCadastroPessoa atual={atual?.fotoUrl} valor={foto} escolher={definirFoto}
+            processando={processandoFoto} definirProcessando={definirProcessandoFoto} bloqueado={acao.salvando} />
+          <div className="cadastro-pessoa-linhas">
+            {campo(dadosPessoa[0])}
+            <div className="cadastro-pessoa-linha">
+              {campo(dadosPessoa[1])}
+              <Selecao name="sexo" rotulo="Sexo" initial={janela.rascunho?.sexo ?? atual?.sexo ?? 'NAO_INFORMADO'}>
+                {Object.entries(sexosPessoa).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}
+              </Selecao>
+              {plano.permiteLiderancas && <div className="person-leadership"><SeletorLideranca
+                idBotao="cadastro-pessoa-lideranca"
+                valor={lideranca} escolher={item => { definirLideranca(item); definirErroLideranca(false) }}
+                obrigatorio={exigeLideranca} erro={erroLideranca}
+                rodape={c.podeGerir && <button type="button" className="inline-create" onClick={e =>
+                  c.abrir({ tipo: 'lideranca', voltar: {
+                    ...janela, fotoRascunho: foto, rascunho: e.currentTarget.form ? campos(e.currentTarget.form) : undefined,
+                  } })}>+ Nova liderança</button>} />
+                {erroLideranca && <p className="person-field-error" role="alert">Selecione uma liderança.</p>}</div>}
+            </div>
+            <div className="cadastro-pessoa-linha">{dadosPessoa.slice(2, 5).map(campo)}</div>
+          </div>
+        </div>
         {atual && <label><input type="checkbox" name="ativo" defaultChecked={janela.rascunho ? Boolean(janela.rascunho.ativo) : atual.ativo} /> Cadastro ativo</label>}
-      </div></fieldset>
+      </fieldset>
       <fieldset className="person-section"><legend><Icone nome="shield" />Documentos</legend><div className="person-fields">{dadosPessoa.slice(5, 9).map(campo)}</div></fieldset>
       <fieldset className="person-section"><legend><Icone nome="pin" />Endereço</legend><div className="person-fields">
         {dadosPessoa.slice(9).filter(([nome]) => nome !== 'municipio' && nome !== 'bairro').map(campo)}

@@ -6,6 +6,7 @@ import { abas } from "./navegacao";
 import type { Aba, Filtro } from "./navegacao";
 import { JanelasGabinete } from "./Detalhes";
 import { PerfilPessoa } from "./PerfilPessoa";
+import { ConfiguracoesConta } from "./ConfiguracoesConta";
 import type { ContextoCadastro, Janela } from "./Cadastros";
 import { dataTexto, dia, iniciais, papeis, tipos } from "./dados";
 import type { Gabinete as Espaco, Membro } from "./dados";
@@ -113,9 +114,10 @@ function MenuContaGabinete({
         aria-controls={aberto ? id : undefined}
         onClick={alternar}
       >
-        {noTopo ? <span aria-hidden="true">{iniciais(membro.nome)}</span> : (
+        {noTopo ? (membro.fotoUrl ? <img className="avatar-foto" src={membro.fotoUrl} alt="" /> :
+          <span aria-hidden="true">{iniciais(membro.nome)}</span>) : (
           <>
-            <Avatar nome={membro.nome} escuro />
+            <Avatar nome={membro.nome} escuro fotoUrl={membro.fotoUrl} />
             <span className="account-copy">
               <strong>{membro.nome}</strong>
               <small>{papeis[membro.papel]}</small>
@@ -200,6 +202,7 @@ export function Gabinete({
       : "dashboard";
   const eventoId = aba === "eventos" ? params.get("evento") : null;
   const pessoaId = aba === "pessoas" ? params.get("pessoa") : null;
+  const emConfiguracoes = params.get("configuracoes") === "conta";
   const filtroPedido = params.get("filtro") as Filtro;
   const filtros: Filtro[] =
     aba === "agenda"
@@ -224,10 +227,10 @@ export function Gabinete({
     return () => clearTimeout(id);
   }, [toast]);
   useEffect(() => {
-    document.title = (pessoaId ? "Perfil da pessoa" : abas[aba].nome) + " · Políder";
+    document.title = (emConfiguracoes ? "Configurações da conta" : pessoaId ? "Perfil da pessoa" : abas[aba].nome) + " · Políder";
     const etiqueta = atalhosRef.current?.querySelector<HTMLDetailsElement>("details.cadastroEtiqueta");
     if (etiqueta) etiqueta.open = true;
-  }, [aba, pessoaId]);
+  }, [aba, pessoaId, emConfiguracoes]);
 
   function navegar(novaAba: Aba, novoFiltro: Filtro = "all") {
     const novos: Record<string, string> = {};
@@ -279,7 +282,13 @@ export function Gabinete({
     membro,
     fechar: fecharPerfil,
     gerenciarUsuarios: gerir ? () => navegar("equipe") : undefined,
-    abrirConfiguracoes: () => { fecharPerfil(); abrir({ tipo: "conta" }); },
+    abrirConfiguracoes: () => {
+      fecharPerfil();
+      abrir(null);
+      definirMenu(false);
+      definirParams({ configuracoes: "conta" });
+      window.scrollTo(0, 0);
+    },
     sair,
   };
   return (
@@ -294,8 +303,8 @@ export function Gabinete({
           to="/"
           aria-label="Site institucional Políder"
         >
-          <Logo invertida={escuro} />
-          <img className="logo-compact" src="/favicon.svg" alt="" />
+          {gabinete.logoUrl ? <img className="logo-gabinete" src={gabinete.logoUrl} alt={gabinete.nome} /> : <Logo invertida={escuro} />}
+          <img className="logo-compact" src={gabinete.logoUrl ?? "/favicon.svg"} alt="" />
         </Link>
         <div className="tenant-name" title={gabinete.nome}>
           {gabinete.nome}
@@ -304,11 +313,11 @@ export function Gabinete({
         <nav aria-label="Navegação do sistema">
           {visiveis.map((id) => (
             <button
-              className={"nav " + (aba === id ? "active" : "")}
+              className={"nav " + (!emConfiguracoes && aba === id ? "active" : "")}
               key={id}
               title={abas[id].nome}
               aria-label={abas[id].nome}
-              aria-current={aba === id ? "page" : undefined}
+              aria-current={!emConfiguracoes && aba === id ? "page" : undefined}
               onClick={() => navegar(id)}
             >
               <Icone nome={abas[id].icone} />
@@ -355,7 +364,7 @@ export function Gabinete({
             </button>
             <span>{gabinete.nome}</span>
             <span className="slash">/</span>
-            <strong>{abas[aba].nome}</strong>
+            <strong>{emConfiguracoes ? "Configurações da conta" : abas[aba].nome}</strong>
           </div>
           <div className="top-actions">
             <button
@@ -392,7 +401,9 @@ export function Gabinete({
           </div>
         </header>
         <main>
-          {pessoaId ? (
+          {emConfiguracoes ? (
+            <ConfiguracoesConta contexto={contexto} />
+          ) : pessoaId ? (
             <PerfilPessoa key={pessoaId} id={pessoaId} contexto={contexto} voltar={() => navegar("pessoas")} />
           ) : eventoId ? (
             <PainelEvento key={eventoId} id={eventoId} contexto={contexto} voltar={() => navegar("eventos")} />

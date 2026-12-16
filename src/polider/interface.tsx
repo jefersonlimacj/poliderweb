@@ -17,8 +17,10 @@ export function Icone({ nome, classe }: { nome: string; classe?: string }) {
 export function Logo({ invertida = false }: { invertida?: boolean }) {
   return <img src={invertida ? '/assets/polider-invertida.svg' : '/assets/polider.svg'} alt="Políder" />
 }
-export function Avatar({ nome, escuro = false }: { nome: string; escuro?: boolean }) {
-  return <span className={escuro ? 'avatar navy' : 'avatar'} aria-hidden="true">{iniciais(nome)}</span>
+export function Avatar({ nome, escuro = false, fotoUrl }: { nome: string; escuro?: boolean; fotoUrl?: string | null }) {
+  return <span className={escuro ? 'avatar navy' : 'avatar'} aria-hidden="true">
+    {fotoUrl ? <img className="avatar-foto" src={fotoUrl} alt="" /> : iniciais(nome)}
+  </span>
 }
 export function Estado({ etiqueta }: { etiqueta: Etiqueta }) {
   const expirado = etiqueta.atendimento?.expirado
@@ -40,11 +42,11 @@ export function Selecao({ rotulo, name, initial, required, classe, children, onC
   return <label className={'field ' + (classe ?? '')}><RotuloCampo texto={rotulo} obrigatorio={required} />
     <select name={name} defaultValue={initial} required={required} onChange={e => onChange?.(e.target.value)}>{children}</select></label>
 }
-export function RodapeModal({ fechar, salvar, salvando, formulario }: {
-  fechar: () => void; salvar?: string; salvando?: boolean; formulario?: string
+export function RodapeModal({ fechar, salvar, salvando, formulario, salvarDesabilitado }: {
+  fechar: () => void; salvar?: string; salvando?: boolean; formulario?: string; salvarDesabilitado?: boolean
 }) {
   return <div className="modal-footer"><button type="button" className="btn" onClick={fechar}>{salvar ? 'Cancelar' : 'Fechar'}</button>
-    {salvar && <button type="submit" form={formulario} className="btn primary" disabled={salvando}>{salvando ? 'Salvando…' : salvar}</button>}</div>
+    {salvar && <button type="submit" form={formulario} className="btn primary" disabled={salvando || salvarDesabilitado}>{salvando ? 'Salvando…' : salvar}</button>}</div>
 }
 export function LinkPerfilPessoa({ pessoa, fechar }: { pessoa: Identidade; fechar: () => void }) {
   return <Link className="link-perfil-pessoa" to={`/sistema/?aba=pessoas&pessoa=${encodeURIComponent(pessoa.id)}`} onClick={evento => {

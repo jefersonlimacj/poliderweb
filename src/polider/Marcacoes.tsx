@@ -47,8 +47,10 @@ function CadastroCatalogos({ tipo, aviso, aoEscolher }: {
   </form>
 }
 
-export function CadastroMarcacao({ origem, contexto: c }: { origem?: Etiqueta; contexto: ContextoCadastro }) {
-  const [pessoaSelecionada, definirPessoa] = useState<Identidade | null>(null)
+export function CadastroMarcacao({ origem, pessoaInicial, contexto: c }: {
+  origem?: Etiqueta; pessoaInicial?: Identidade; contexto: ContextoCadastro
+}) {
+  const [pessoaSelecionada, definirPessoa] = useState<Identidade | null>(pessoaInicial ?? null)
   const [erroPessoa, definirErroPessoa] = useState(false)
   const [retorno, definirRetorno] = useState(false)
   const [especialidadeId, definirEspecialidade] = useState('')

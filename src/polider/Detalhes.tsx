@@ -5,11 +5,11 @@ import { RotuloCampo } from '../componentes/RotuloCampo'
 import { atributosNovaSenha } from '../componentes/atributosNovaSenha'
 import { useAcaoApi, useAcessoPessoa, useEtiqueta, useFila, useFlags, usePagina, usePessoa } from '../hooks/useGabinete'
 import {
-  ALTERAR_ACESSO, ALTERAR_SENHA, ALTERAR_STATUS, ANIVERSARIOS, ANOTACAO, ATRIBUIR, ATUALIZAR_ATIVIDADES_PARTICIPACAO,
+  ALTERAR_ACESSO, ALTERAR_STATUS, ANIVERSARIOS, ANOTACAO, ATRIBUIR, ATUALIZAR_ATIVIDADES_PARTICIPACAO,
   ATUALIZAR_SOLICITACAO, CONFIGURAR_ACESSO, EQUIPE,
-  DEFINIR_VALIDACAO_ATENDIMENTO, OBSERVACAO, PRESENCA_ATIVIDADE, REAGENDAR, RESULTADO_ATENDIMENTO, VALIDAR_ATENDIMENTO,
+  OBSERVACAO, PRESENCA_ATIVIDADE, REAGENDAR, RESULTADO_ATENDIMENTO, VALIDAR_ATENDIMENTO,
 } from '../hooks/operacoesGabinete'
-import { compromisso, dataFormulario, dataTexto, encerrado, hora, localCompromisso, naturezas, papeis, paraApi, rotulo, rotulosContato, statusEtiqueta, tipos } from './dados'
+import { compromisso, dataFormulario, dataTexto, encerrado, hora, localCompromisso, mensagemAniversarioPadrao, naturezas, paraApi, rotulo, rotulosContato, statusEtiqueta, tipos } from './dados'
 import type { EtiquetaDetalhada, Identidade, Membro } from './dados'
 import { CadastroEntidade, CadastroEtiqueta, CadastroPessoa, EscolhaAtividadesEvento } from './Cadastros'
 import type { ContextoCadastro, Janela } from './Cadastros'
@@ -230,33 +230,6 @@ function GerenciarFlags({ contexto: c }: { contexto: ContextoCadastro }) {
       <button className="btn primary" onClick={() => c.abrir({ tipo: 'flag' })}>Nova Flag</button></div></>}
   </Modal>
 }
-function Conta({ contexto: c }: { contexto: ContextoCadastro }) {
-  const acao = useAcaoApi(c.aviso)
-  const acaoValidacao = useAcaoApi(c.aviso)
-  return <Modal titulo="Configurações da conta" legenda="CONTA" fechar={c.fechar} rodape={<RodapeModal formulario="form-modal-senha" fechar={c.fechar} salvar="Alterar senha" salvando={acao.salvando} />}>
-    {c.membro.papel === 'LIDER' && <form className="modal-body" onSubmit={async e => {
-      e.preventDefault()
-      const exigir = new FormData(e.currentTarget).has('exigir')
-      await acaoValidacao.executar(DEFINIR_VALIDACAO_ATENDIMENTO, { exigir }, 'Regra de validação atualizada.')
-    }}>
-      <div className="campos-pessoa-config"><label>
-        <input type="checkbox" name="exigir" defaultChecked={c.gabinete.exigeValidacaoAtendimento} />
-        Exigir validação do líder para desdobrar atendimentos
-      </label></div>
-      <p className="form-intro">A regra vale para agendamentos, solicitações, marcações e participações gerados a partir de um atendimento.</p>
-      {acaoValidacao.erro && <p className="form-error" role="alert">{acaoValidacao.erro}</p>}
-      <button className="btn" disabled={acaoValidacao.salvando}>Salvar regra de atendimento</button>
-    </form>}
-    <form id="form-modal-senha" onSubmit={async e => {
-    e.preventDefault()
-    const form = e.currentTarget, dados = new FormData(form)
-    if (await acao.executar(ALTERAR_SENHA, { atual: dados.get('atual'), nova: dados.get('nova') }, 'Senha alterada.')) form.reset()
-  }}><div className="modal-body"><GradeDetalhes linhas={[[ 'E-mail', c.membro.email ], [ 'Papel', papeis[c.membro.papel] ]]} />
-    <div className="fields"><Campo name="atual" rotulo="Senha atual" type="password" autoComplete="current-password" required />
-      <Campo name="nova" rotulo="Nova senha" type="password" {...atributosNovaSenha} required /></div>
-  </div>{acao.erro && <p className="form-error" role="alert">{acao.erro}</p>}
-    </form></Modal>
-}
 function Aniversariantes({ contexto: c }: { contexto: ContextoCadastro }) {
   const [pagina, definirPagina] = useState(0)
   const consulta = usePagina<Identidade & { telefone: string | null; telefoneSecundario: string | null }>(ANIVERSARIOS, pagina)
@@ -270,7 +243,8 @@ function Aniversariantes({ contexto: c }: { contexto: ContextoCadastro }) {
         const digitos = tel.replace(/\D/g, '')
         const numero = [10, 11].includes(digitos.length) ? '55' + digitos : digitos
         return /^55\d{10,11}$/.test(numero) && <a key={campo} className="btn" target="_blank" rel="noreferrer"
-          href={'https://wa.me/' + numero + '?text=' + encodeURIComponent('Olá, ' + p.nome.split(' ')[0] + '! Feliz aniversário!')}>
+          href={'https://wa.me/' + numero + '?text=' + encodeURIComponent((c.gabinete.mensagemAniversario ?? mensagemAniversarioPadrao)
+            .replaceAll('{nome}', () => p.nome.split(' ')[0]))}>
           WhatsApp · {rotulosContato[campo]}</a>
       })}</div>)}
     <Paginacao pagina={pagina} definir={definirPagina} temMais={consulta.temMais} loading={consulta.loading} />
@@ -281,12 +255,12 @@ export function JanelasGabinete({ janela, contexto: c }: { janela: Janela; conte
     case 'cadastroPessoa': return <CadastroPessoa janela={janela} contexto={c} />
     case 'camposPessoa': return <CamposPessoa contexto={c} />
     case 'cadastroEtiqueta': return <CadastroEtiqueta janela={janela} contexto={c} />
-    case 'cadastroMarcacao': return c.gabinete.plano.permiteMarcacoes ? <CadastroMarcacao origem={janela.origem} contexto={c} /> : null
+    case 'cadastroMarcacao': return c.gabinete.plano.permiteMarcacoes
+      ? <CadastroMarcacao origem={janela.origem} pessoaInicial={janela.pessoaInicial} contexto={c} /> : null
     case 'lideranca': case 'evento': case 'flag': case 'membro': return <CadastroEntidade janela={janela} contexto={c} />
     case 'etiqueta': return <DetalheEtiqueta id={janela.id} contexto={c} />
     case 'flags': return <GerenciarFlags contexto={c} />
     case 'acessoPessoa': return <AcessoPessoa id={janela.id} contexto={c} />
-    case 'conta': return <Conta contexto={c} />
     case 'aniversarios': return <Aniversariantes contexto={c} />
   }
 }

@@ -15,10 +15,20 @@ export const PLANO = gql`
 `
 export const IDENTIDADE_GABINETE = gql`
   query IdentidadeGabinete {
-    meuGabinete { id nome slug status camposObrigatoriosPessoa exigeValidacaoAtendimento plano { ...CamposPlano } }
-    minhaContaEquipe { id nome email papel ativo }
+    meuGabinete {
+      id nome slug status camposObrigatoriosPessoa exigeValidacaoAtendimento logoUrl mensagemAniversario
+      licenca { id status expiraEm }
+      plano { ...CamposPlano }
+    }
+    minhaContaEquipe { id nome email papel ativo fotoUrl }
   }
   ${PLANO}
+`
+export const TOTAL_ETIQUETAS_EMITIDAS = gql`query TotalEtiquetasEmitidas { totalEtiquetasEmitidas }`
+export const DEFINIR_MENSAGEM_ANIVERSARIO = gql`
+  mutation DefinirMensagemAniversario($mensagem: String!) {
+    item: definirMensagemAniversario(mensagem: $mensagem) { id mensagemAniversario }
+  }
 `
 const CAMPOS_CONTATO = gql`
   fragment ContatoPessoa on Pessoa { id nome telefone telefoneSecundario email bairro ativo cpfPendente liderancaId flags { id nome cor } }
@@ -31,7 +41,7 @@ export const PESSOAS = gql`
 `
 export const PESSOA = gql`
   query PessoaDoGabinete($id: ID!) {
-    pessoa(id: $id) { ...ContatoPessoa nomeCadastro dataNascimento cpf rg numeroSus tituloEleitor logradouro numeroEndereco cep municipio lideranca { id nome } }
+    pessoa(id: $id) { ...ContatoPessoa nomeCadastro sexo fotoUrl dataNascimento cpf rg numeroSus tituloEleitor logradouro numeroEndereco cep municipio lideranca { id nome } }
   }
   ${CAMPOS_CONTATO}
 `
